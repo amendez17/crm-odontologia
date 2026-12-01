@@ -163,7 +163,7 @@ export default function Layout() {
   const sidebarW = collapsed ? 'w-[min(86vw,300px)] lg:w-[72px]' : 'w-[min(86vw,300px)] lg:w-[260px] xl:w-[280px]';
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50">
+    <div className="flex h-screen overflow-hidden bg-[#F5F7FA]">
       {sidebarOpen && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-20 lg:hidden" onClick={() => setSidebarOpen(false)} />
       )}
@@ -201,7 +201,7 @@ export default function Layout() {
 </div>
   {/* Texto */}
     <div className={`min-w-0 ${collapsed ? 'lg:hidden' : ''}`}>
-      <p className="text-white font-bold text-base leading-tight truncate">
+      <p className="text-[#e7cf93] font-bold text-base leading-tight truncate">
         Clinica Dental Almar
       </p>
 
@@ -240,7 +240,7 @@ export default function Layout() {
                     to={child.to}
                     end={child.end}
                     onClick={() => setSidebarOpen(false)}
-                    className={({ isActive }) => `flex items-center gap-2 rounded-xl px-3 py-2 text-xs transition ${isActive ? 'bg-white/15 font-semibold text-white' : 'text-white/60 hover:bg-white/10 hover:text-white'}`}
+                    className={({ isActive }) => `flex items-center gap-2 rounded-xl px-3 py-2 text-xs transition ${isActive ? 'bg-white/10 font-semibold text-[#e7cf93]' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}
                   ><FiCircle size={7} className="fill-current" /><span className="truncate">{child.label}</span></NavLink>)}
                 </div>}
               </div>;
@@ -331,7 +331,7 @@ export default function Layout() {
                       onClick={() => irAPaciente(pac.id)}
                       className="w-full flex items-center gap-3 px-4 py-3 hover:bg-primary-50 transition-colors text-left"
                     >
-                      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#d6c08d] to-[#bfa46f] text-white flex items-center justify-center font-bold text-xs shadow-sm">
+                      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#D0AF65] to-[#e7cf93] text-[#172D45] flex items-center justify-center font-bold text-xs shadow-sm">
                         {pac.nombre[0]}{pac.apellido[0]}
                       </div>
                       <div className="min-w-0">
@@ -359,7 +359,7 @@ export default function Layout() {
             >
               <FiBell size={20} />
               {notificaciones.length > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-gradient-to-r from-accent-500 to-accent-400 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-md">
+                <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-gradient-to-r from-accent-500 to-accent-400 text-[#172D45] text-[10px] font-bold rounded-full flex items-center justify-center shadow-md">
                   {notificaciones.length}
                 </span>
               )}
@@ -369,7 +369,7 @@ export default function Layout() {
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setShowNotif(false)} />
                 <div className="fixed left-3 right-3 top-[72px] z-[9999] sm:absolute sm:left-auto sm:right-0 sm:top-14 sm:w-80 bg-white rounded-2xl shadow-xl border border-surface-200 overflow-hidden animate-slide-up">
-                  <div className="px-4 py-3 bg-gradient-to-r from-[#cbb27c] to-[#b89a5f] text-white">
+                  <div className="px-4 py-3 bg-gradient-to-r from-[#172D45] to-[#30465d] text-white">
                     <h3 className="font-semibold text-sm">Notificaciones</h3>
                     <p className="text-xs text-white/80">Citas, facturas y seguimiento preventivo</p>
                   </div>
@@ -423,7 +423,7 @@ export default function Layout() {
           </div>
 
           {/* User avatar */}
-          <div className=" w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#d6c08d] to-[#b89a5f] flex items-center justify-center text-white font-bold text-sm shadow-md">
+          <div className=" w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#172D45] to-[#30465d] flex items-center justify-center text-[#e7cf93] font-bold text-sm shadow-md">
             {usuario?.nombre?.[0]}{usuario?.apellido?.[0]}
           </div>
         </header>

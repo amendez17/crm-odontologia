@@ -46,7 +46,7 @@ export default function Login() {
   };
   const [show, setShow] = useState(false);
   return (
-  <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-white via-slate-50 to-slate-100 relative overflow-hidden">
+  <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-[#101f31] via-[#172D45] to-[#30465d] relative overflow-hidden">
 
     {/* Fondo suave tipo Apple */}
     <div className="absolute inset-0 overflow-hidden">
@@ -57,7 +57,7 @@ export default function Login() {
 
     {/* Card principal */}
     {/* Contenedor */} <div className="relative w-full max-w-md sm:max-w-lg animate-slide-up px-2 flex flex-col items-center">
-      <div className="bg-white/70 backdrop-blur-2xl rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.08)] border border-white/40 p-6 sm:p-8">
+      <div className="bg-white rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.08)] border border-white/40 p-6 sm:p-8">
 
         {/* Logo */}
         <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 rounded-3xl flex items-center justify-center bg-gradient-to-br from-slate-100 via-slate-200 to-slate-100 shadow-lg border border-slate-300/40 relative overflow-hidden">
@@ -71,8 +71,8 @@ export default function Login() {
   />
 </div>
 <div className="w-20 h-[2px] mx-auto bg-gradient-to-r from-transparent via-[#c9a227] to-transparent my-3 opacity-60" />
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-800 text-center">
-  Clínica Dental <span className="text-[#c9a227]">Almar</span>
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#172D45] text-center">
+  Clínica Dental <span className="text-[#8b682b]">Almar</span>
 </h1>
 
         <p className="text-slate-500 text-xs sm:text-sm mt-1 text-center">
@@ -84,18 +84,18 @@ export default function Login() {
 
           <div>
   <label className="block text-sm font-medium text-slate-600 mb-2 flex items-center gap-2">
-    <FiMail className="text-[#c9a227]" />
+    <FiMail className="text-[#8b682b]" />
     Email
   </label>
 
   <div className="relative">
-    <FiMail className="absolute left-3 top-3.5 text-[#c9a227]/70" />
+    <FiMail className="absolute left-3 top-3.5 text-[#8b682b]/70" />
 
     <input
       type="email"
       value={email}
       onChange={(e) => setEmail(e.target.value)}
-      className="w-full bg-white/80 border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-sm sm:text-base outline-none focus:border-[#c9a227] focus:ring-2 focus:ring-[#c9a227]/20 transition"
+      className="w-full bg-white/80 border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-sm sm:text-base outline-none focus:border-[#708ca8] focus:ring-2 focus:ring-[#30465d]/20 transition"
       placeholder="user@clinica.com"
       required
     />
@@ -104,18 +104,18 @@ export default function Login() {
 
           <div>
   <label className="block text-sm font-medium text-slate-600 mb-2 flex items-center gap-2">
-    <FiLock className="text-[#c9a227]" />
+    <FiLock className="text-[#8b682b]" />
     Contraseña
   </label>
 
   <div className="relative">
-    <FiLock className="absolute left-3 top-3.5 text-[#c9a227]/70" />
+    <FiLock className="absolute left-3 top-3.5 text-[#8b682b]/70" />
 
     <input
       type={show ? 'text' : 'password'}
       value={password}
       onChange={(e) => setPassword(e.target.value)}
-      className="w-full bg-white/80 border border-slate-200 rounded-xl pl-10 pr-10 py-3 text-sm sm:text-base  outline-none focus:border-[#c9a227] focus:ring-2 focus:ring-[#c9a227]/20 transition"
+      className="w-full bg-white/80 border border-slate-200 rounded-xl pl-10 pr-10 py-3 text-sm sm:text-base  outline-none focus:border-[#708ca8] focus:ring-2 focus:ring-[#30465d]/20 transition"
       placeholder="••••••••"
       required
     />
@@ -126,7 +126,7 @@ export default function Login() {
       type="checkbox"
       checked={remember}
       onChange={(e) => setRemember(e.target.checked)}
-      className="w-4 h-4 accent-[#c9a227]"
+      className="w-4 h-4 accent-[#172D45]"
     />
     Recordarme
   </label>
@@ -137,7 +137,7 @@ export default function Login() {
     <button
       type="button"
       onClick={() => setShow(!show)}
-      className="absolute right-3 top-3.5 text-slate-500 hover:text-[#c9a227] transition"
+      className="absolute right-3 top-3.5 text-slate-500 hover:text-[#8b682b] transition"
     >
       {show ? <FiEyeOff /> : <FiEye />}
     </button>
@@ -148,7 +148,7 @@ export default function Login() {
             type="submit"
             disabled={loading}
             className="w-full py-3 sm:py-3.5 rounded-2xl font-medium text-white transition-all shadow-md hover:shadow-xl active:scale-[0.98]
-            bg-gradient-to-r from-[#c9a227] via-[#b89b5e] to-[#d6c28a] hover:opacity-90 disabled:opacity-50"
+            bg-gradient-to-r from-[#172D45] to-[#30465d] hover:opacity-90 disabled:opacity-50"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">
@@ -163,7 +163,7 @@ export default function Login() {
 
        <div className="mt-6 text-center">
           <p className="text-xs text-slate-400 flex items-center justify-center gap-2">
-             Acceso Seguro <FiShield className="text-[#c9a227]" />
+             Acceso Seguro <FiShield className="text-[#8b682b]" />
           </p>
         </div>
 
@@ -172,8 +172,8 @@ export default function Login() {
     {/* Footer */}
         {/* Footer exterior */}
 <div className="mt-8 text-center">
-  <p className="text-xs text-slate-400 flex items-center justify-center gap-2">
-    <FiShield className="text-[#c9a227]" />
+  <p className="text-xs text-slate-200 flex items-center justify-center gap-2">
+    <FiShield className="text-[#8b682b]" />
     Clínica Dental • Sistema seguro de gestión odontológica
   </p>
 </div>
