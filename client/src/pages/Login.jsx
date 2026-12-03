@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
 import toast from 'react-hot-toast';
@@ -13,6 +13,7 @@ export default function Login() {
 
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
  
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -79,6 +80,7 @@ export default function Login() {
           Sistema de gestión odontológica
         </p>
 
+        {location.state?.passwordActualizado && <p role="status" className="mt-4 text-sm text-green-700 text-center">Contraseña actualizada. Inicia sesión nuevamente.</p>}
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-5 mt-6">
 
@@ -159,6 +161,7 @@ export default function Login() {
               "Iniciar sesión"
             )}
           </button>
+          <Link to="/forgot-password" className="block text-center text-sm text-slate-600 underline">¿Olvidaste tu contraseña?</Link>
         </form>
 
        <div className="mt-6 text-center">
