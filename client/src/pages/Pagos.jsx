@@ -4,7 +4,7 @@ import Modal from '../components/Modal';
 import toast from 'react-hot-toast';
 import { FiPlus, FiTrash2, FiDownload } from 'react-icons/fi';
 import { fechaHoy, formatearFecha } from '../utils/fecha';
-import socket from '../socket';
+import { suscribirActualizaciones } from '../socket';
 
 export default function Pagos() {
   const [pagos, setPagos] = useState([]);
@@ -42,31 +42,10 @@ const getId = (p) => p.id;
       setPresupuestos(   Array.isArray(presRes.data.presupuestos)     ? presRes.data.presupuestos     : [] );
     } catch {}
   };
-useEffect(() => {
-  socket.on('pago-creado', (nuevoPago) => {
-    setPagos(prev => {
-      const existe = prev.some(p => p.id === nuevoPago.id);
-      if (existe) return prev;
-      return [nuevoPago, ...prev];
-    });
-    socket.on('reconnect', () => {
-  cargar();
-});
-  });
-
-  socket.on('pago-eliminado', (id) => {
-    setPagos(prev =>
-      prev.filter(p => p.id !== id)
-    );
-  });
-socket.on('reconnect', () => {
-  cargar();
-});
-  return () => {
-    socket.off('pago-creado');
-    socket.off('pago-eliminado');
-  };
-}, []);
+useEffect(() => suscribirActualizaciones(
+  ['pagos:actualizados', 'presupuestos:actualizados'],
+  () => { cargar(); cargarDatos(); }
+), [filtroDesde, filtroHasta]);
   useEffect(() => { cargar(); cargarDatos(); }, []);
   useEffect(() => { if (filtroDesde && filtroHasta) cargar(); }, [filtroDesde, filtroHasta]);
 
@@ -90,7 +69,8 @@ socket.on('reconnect', () => {
   requiere_factura: false
 });
       setModal(false);
-      
+      cargar();
+      cargarDatos();
     } catch (err) {
       toast.error(err.response?.data?.error || 'Error al registrar pago');
     }
@@ -102,6 +82,8 @@ socket.on('reconnect', () => {
       await api.delete(`/pagos/${id}`);
 setPagos(prev => prev.filter(p => p.id !== id));
       toast.success('Pago eliminado');
+      cargar();
+      cargarDatos();
      
     } catch {
       toast.error('Error al eliminar');
