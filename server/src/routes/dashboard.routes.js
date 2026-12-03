@@ -5,11 +5,7 @@ const { Op } = require('sequelize');
 const sequelize = require('../config/database');
 const router = express.Router();
 
-function getFechaLocal() {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/Mazatlan'
-  }).format(new Date());
-}
+const { fechaLocal: getFechaLocal, inicioMes: primerDiaMes } = require('../utils/fecha');
 
 // GET /api/dashboard
 router.get('/', auth, async (req, res) => {
@@ -47,13 +43,7 @@ router.get('/', auth, async (req, res) => {
       Pago.sum('monto', {
         where: {
           fecha: {
-            [Op.gte]: getFechaLocal(
-              new Date(
-                new Date().getFullYear(),
-                new Date().getMonth(),
-                1
-              )
-            )
+            [Op.gte]: primerDiaMes()
           }
         }
       }),
@@ -133,13 +123,7 @@ router.get('/', auth, async (req, res) => {
 
     const hoyDate = new Date();
 
-    const inicioMes = getFechaLocal(
-      new Date(
-        hoyDate.getFullYear(),
-        hoyDate.getMonth(),
-        1
-      )
-    );
+    const inicioMes = primerDiaMes(hoyDate);
 
     const filtroFechas =
       desde && hasta
