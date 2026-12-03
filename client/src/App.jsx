@@ -3,6 +3,7 @@ import { Toaster } from 'react-hot-toast';
 import { useAuth } from './context/AuthContext';
 import Layout from './components/Layout';
 import Login from './pages/Login';
+import RecuperarPassword from './pages/RecuperarPassword';
 import Dashboard from './pages/Dashboard';
 import Pacientes from './pages/Pacientes';
 import PacienteDetalle from './pages/PacienteDetalle';
@@ -59,6 +60,9 @@ export default function App() {
       <Toaster position="top-right" />
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<RecuperarPassword key="solicitar" />} />
+        <Route path="/reset-password" element={<RecuperarPassword key="restablecer" restablecer />} />
+        <Route path="/reset-password/:token" element={<RecuperarPassword key="antiguo" restablecer />} />
         <Route path="/" element={<PrivateRoute roles={["administrador", "doctor", "recepcionista"]}><Layout /></PrivateRoute>}>
           <Route index element={<Navigate to="/citas" replace />} />
 
