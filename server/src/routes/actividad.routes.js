@@ -1,3 +1,4 @@
+const { inicioDia, finDia } = require('../utils/fecha');
 const express = require('express');
 const { LogActividad, Usuario } = require('../models');
 const { auth, esAdmin } = require('../middleware/auth');
@@ -12,7 +13,7 @@ router.get('/', auth, esAdmin, async (req, res) => {
     if (entidad) where.entidad = entidad;
     if (accion) where.accion = accion;
     if (desde && hasta) {
-      where.createdAt = { [Op.between]: [new Date(desde), new Date(hasta + 'T23:59:59')] };
+      where.createdAt = { [Op.between]: [inicioDia(desde), finDia(hasta)] };
     }
 
     const offset = (page - 1) * limit;
