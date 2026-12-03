@@ -1,5 +1,6 @@
 const sequelize = require('../config/database');
 const Usuario = require('./Usuario');
+const RecuperacionPassword = require('./RecuperacionPassword');
 const Paciente = require('./Paciente');
 const Cita = require('./Cita');
 const CategoriaTratamiento = require('./CategoriaTratamiento');
@@ -165,6 +166,7 @@ CrmCampanaDestinatario.belongsTo(Cita, { foreignKey: 'cita_id', as: 'cita' });
 module.exports = {
   sequelize,
   Usuario,
+  RecuperacionPassword,
   Paciente,
   Cita,
   CategoriaTratamiento,
