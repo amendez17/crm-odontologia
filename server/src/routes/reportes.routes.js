@@ -3,6 +3,7 @@ const { Cita, Paciente, Pago, Presupuesto, Tratamiento, DetallePresupuesto, Usua
 const { auth, esAdmin } = require('../middleware/auth');
 const { Op, fn, col, literal } = require('sequelize');
 const sequelize = require('../config/database');
+const { centavos, totalNetoCentavos, pagadoCentavos, saldoCentavos } = require('../utils/saldoPresupuesto');
 const router = express.Router();
 
 // GET /api/reportes/ingresos - Ingresos por período
@@ -196,7 +197,7 @@ const pacientes = await Paciente.findAll({
     {
       model: Presupuesto,
       as: 'presupuestos',
-      attributes: ['id', 'total', 'estado'],
+      attributes: ['id', 'total', 'descuento', 'estado'],
       required: false
     },
     {
@@ -214,11 +215,11 @@ const pacientes = await Paciente.findAll({
 });
 
 const totalPresupuestos = presupuestosValidos.reduce(
-  (s, pr) => s + parseFloat(pr.total || 0),
+  (s, pr) => s + totalNetoCentavos(pr),
   0
-);
-      const totalPagado = p.pagos.reduce((s, pa) => s + parseFloat(pa.monto), 0);
-      const deuda = totalPresupuestos - totalPagado;
+) / 100;
+      const totalPagado = pagadoCentavos(p.pagos) / 100;
+      const deuda = (centavos(totalPresupuestos) - centavos(totalPagado)) / 100;
       return {
         id: p.id,
         nombre: p.nombre,
@@ -252,27 +253,31 @@ router.get('/balance/:pacienteId', auth, async (req, res) => {
       ]
     });
 
-    const totalPresupuestado = presupuestos.reduce((s, p) => s + parseFloat(p.total), 0);
-    const totalPagado = presupuestos.reduce((s, p) => {
-      return s + p.pagos.reduce((sp, pago) => sp + parseFloat(pago.monto), 0);
-    }, 0);
+    const subtotal = presupuestos.reduce((s, p) => s + centavos(p.total), 0);
+    const totalNeto = presupuestos.reduce((s, p) => s + totalNetoCentavos(p), 0);
+    const totalPagado = presupuestos.reduce((s, p) => s + pagadoCentavos(p.pagos), 0);
 
     // Pagos sin presupuesto asociado
     const pagosLibres = await Pago.findAll({
       where: { paciente_id: req.params.pacienteId, presupuesto_id: null }
     });
-    const totalPagosLibres = pagosLibres.reduce((s, p) => s + parseFloat(p.monto), 0);
+    const totalPagosLibres = pagadoCentavos(pagosLibres);
 
     res.json({
       paciente,
-      totalPresupuestado,
-      totalPagado: totalPagado + totalPagosLibres,
-      saldo: totalPresupuestado - totalPagado - totalPagosLibres,
+      subtotalPresupuestado: subtotal / 100,
+      totalDescuentos: (subtotal - totalNeto) / 100,
+      totalPresupuestado: totalNeto / 100,
+      totalPagado: (totalPagado + totalPagosLibres) / 100,
+      saldo: (totalNeto - totalPagado - totalPagosLibres) / 100,
       presupuestos: presupuestos.map(p => ({
         id: p.id,
         total: p.total,
+        descuento: centavos(p.descuento) / 100,
+        total_neto: totalNetoCentavos(p) / 100,
+        saldo: saldoCentavos(p) / 100,
         estado: p.estado,
-        pagado: p.pagos.reduce((s, pa) => s + parseFloat(pa.monto), 0),
+        pagado: pagadoCentavos(p.pagos) / 100,
         detalles: p.detalles
       }))
     });
