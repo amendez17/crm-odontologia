@@ -32,12 +32,16 @@ Yo, el/la paciente abajo firmante, declaro que he leído y comprendido este docu
 9. He tenido la oportunidad de realizar todas las preguntas que consideré necesarias y estas fueron respondidas de forma clara y satisfactoria.
 10. Autorizo de manera libre y voluntaria al odontólogo y a su equipo a realizar la restauración con resina, así como los procedimientos complementarios que sean necesarios para llevarla a cabo de forma segura.
 
+Registro fotográfico y documentación clínica
+
+Se me ha informado que, como parte de los procedimientos de atención odontológica, es necesario realizar registros fotográficos intraorales y extraorales, según corresponda, antes, durante y después del tratamiento, con la finalidad de documentar mi estado de salud bucodental, facilitar el diagnóstico, planificar el tratamiento, evaluar su evolución e integrar adecuadamente mi expediente clínico.
+Mediante la firma del presente consentimiento, autorizo expresamente a Clínica Dental Almar y a su personal autorizado a realizar, almacenar y utilizar dichas fotografías exclusivamente con fines clínicos y asistenciales, garantizando su confidencialidad, resguardo y protección conforme a la legislación aplicable y al aviso de privacidad de la clínica.
+Esta autorización no comprende la publicación, difusión o utilización de las imágenes con fines publicitarios, comerciales, académicos o en redes sociales, para los cuales deberá recabarse mi autorización expresa, específica y por separado.
+
 AUTORIZACIÓN PARA FOTOGRAFIAS Y VIDEOS 
 
 Autorizo la toma de fotografías y/o videos para:
--Documentación clínica.
--Seguimiento
--Uso educativo o en redes sociales
+- redes sociales
 
 ( ) Rostro completo
 ( ) Solo Sonrisa
@@ -63,11 +67,16 @@ Yo, el/la paciente abajo firmante, declaro que he leído y comprendido este docu
 7. He tenido la oportunidad de realizar preguntas y todas mis dudas fueron respondidas de manera satisfactoria.
 8. Autorizo de manera libre y voluntaria al odontólogo y a su equipo a realizar el procedimiento descrito.
 
+Registro fotográfico y documentación clínica
+
+Se me ha informado que, como parte de los procedimientos de atención odontológica, es necesario realizar registros fotográficos intraorales y extraorales, según corresponda, antes, durante y después del tratamiento, con la finalidad de documentar mi estado de salud bucodental, facilitar el diagnóstico, planificar el tratamiento, evaluar su evolución e integrar adecuadamente mi expediente clínico.
+Mediante la firma del presente consentimiento, autorizo expresamente a Clínica Dental Almar y a su personal autorizado a realizar, almacenar y utilizar dichas fotografías exclusivamente con fines clínicos y asistenciales, garantizando su confidencialidad, resguardo y protección conforme a la legislación aplicable y al aviso de privacidad de la clínica.
+Esta autorización no comprende la publicación, difusión o utilización de las imágenes con fines publicitarios, comerciales, académicos o en redes sociales, para los cuales deberá recabarse mi autorización expresa, específica y por separado.
+
 AUTORIZACIÓN PARA FOTOGRAFIAS Y VIDEOS 
 
 Autorizo la toma de fotografías y/o videos para:
--Documentación clínica.
--Seguimiento
+
 -Uso educativo o en redes sociales
 
 ( ) Rostro completo
@@ -94,7 +103,22 @@ Yo, el/la paciente abajo firmante, declaro que he sido informado/a por mi odont�
 
 5. POST-OPERATORIO: Me comprometo a seguir las indicaciones post-operatorias proporcionadas.
 
-He podido formular todas las preguntas que he considerado oportunas y todas ellas han sido respondidas satisfactoriamente.`,
+He podido formular todas las preguntas que he considerado oportunas y todas ellas han sido respondidas satisfactoriamente.
+Registro fotográfico y documentación clínica
+
+Se me ha informado que, como parte de los procedimientos de atención odontológica, es necesario realizar registros fotográficos intraorales y extraorales, según corresponda, antes, durante y después del tratamiento, con la finalidad de documentar mi estado de salud bucodental, facilitar el diagnóstico, planificar el tratamiento, evaluar su evolución e integrar adecuadamente mi expediente clínico.
+
+Mediante la firma del presente consentimiento, autorizo expresamente a Clínica Dental Almar y a su personal autorizado a realizar, almacenar y utilizar dichas fotografías exclusivamente con fines clínicos y asistenciales, garantizando su confidencialidad, resguardo y protección conforme a la legislación aplicable y al aviso de privacidad de la clínica.
+
+Esta autorización no comprende la publicación, difusión o utilización de las imágenes con fines publicitarios, comerciales, académicos o en redes sociales, para los cuales deberá recabarse mi autorización expresa, específica y por separado.
+
+Autorizo la toma de fotografías y/o videos para:
+
+-Uso educativo o en redes sociales
+
+( ) Rostro completo
+( ) Solo Sonrisa
+( ) No autorizo`,
 
   'Carillas Dentales': `CONSENTIMIENTO INFORMADO PARA CARILLAS DENTALES
 
@@ -157,11 +181,18 @@ Declaro que:
 * He tenido oportunidad de realizar preguntas y todas fueron respondidas satisfactoriamente.
 * Comprendo la información proporcionada sobre beneficios, riesgos y limitaciones del tratamiento.
 * Autorizo de manera voluntaria la realización del procedimiento de colocación de carillas dentales.
+
+Registro fotográfico y documentación clínica
+
+Se me ha informado que, como parte de los procedimientos de atención odontológica, es necesario realizar registros fotográficos intraorales y extraorales, según corresponda, antes, durante y después del tratamiento, con la finalidad de documentar mi estado de salud bucodental, facilitar el diagnóstico, planificar el tratamiento, evaluar su evolución e integrar adecuadamente mi expediente clínico.
+
+Mediante la firma del presente consentimiento, autorizo expresamente a Clínica Dental Almar y a su personal autorizado a realizar, almacenar y utilizar dichas fotografías exclusivamente con fines clínicos y asistenciales, garantizando su confidencialidad, resguardo y protección conforme a la legislación aplicable y al aviso de privacidad de la clínica.
+
+Esta autorización no comprende la publicación, difusión o utilización de las imágenes con fines publicitarios, comerciales, académicos o en redes sociales, para los cuales deberá recabarse mi autorización expresa, específica y por separado.
+
 AUTORIZACIÓN PARA FOTOGRAFIAS Y VIDEOS 
 
 Autorizo la toma de fotografías y/o videos para:
--Documentación clínica.
--Seguimiento
 -Uso educativo o en redes sociales
 
 ( ) Rostro completo
@@ -185,9 +216,15 @@ Yo, el/la paciente abajo firmante, declaro que he sido informado/a sobre:
 - Necesidad de cirugía apical complementaria
 
 4. Se me ha informado que la pieza endodonciada requerirá una restauración definitiva (corona) para protegerla. 
+
+Registro fotográfico y documentación clínica
+
+Se me ha informado que, como parte de los procedimientos de atención odontológica, es necesario realizar registros fotográficos intraorales y extraorales, según corresponda, antes, durante y después del tratamiento, con la finalidad de documentar mi estado de salud bucodental, facilitar el diagnóstico, planificar el tratamiento, evaluar su evolución e integrar adecuadamente mi expediente clínico.
+Mediante la firma del presente consentimiento, autorizo expresamente a Clínica Dental Almar y a su personal autorizado a realizar, almacenar y utilizar dichas fotografías exclusivamente con fines clínicos y asistenciales, garantizando su confidencialidad, resguardo y protección conforme a la legislación aplicable y al aviso de privacidad de la clínica.
+Esta autorización no comprende la publicación, difusión o utilización de las imágenes con fines publicitarios, comerciales, académicos o en redes sociales, para los cuales deberá recabarse mi autorización expresa, específica y por separado.
+
 Autorizo la toma de fotografías y/o videos para:
--Documentación clínica.
--Seguimiento
+
 -Uso educativo o en redes sociales
 
 ( ) Rostro completo
@@ -216,7 +253,23 @@ Yo, el/la paciente abajo firmante, declaro que he sido informado/a sobre:
 - Asistir a las citas programadas
 - Mantener una higiene oral rigurosa
 - Usar los elásticos y aparatos según indicación
-- Evitar alimentos que puedan dañar la aparatología`,
+- Evitar alimentos que puedan dañar la aparatología
+
+Registro fotográfico y documentación clínica
+
+Se me ha informado que, como parte de los procedimientos de atención odontológica, es necesario realizar registros fotográficos intraorales y extraorales, según corresponda, antes, durante y después del tratamiento, con la finalidad de documentar mi estado de salud bucodental, facilitar el diagnóstico, planificar el tratamiento, evaluar su evolución e integrar adecuadamente mi expediente clínico.
+
+Mediante la firma del presente consentimiento, autorizo expresamente a Clínica Dental Almar y a su personal autorizado a realizar, almacenar y utilizar dichas fotografías exclusivamente con fines clínicos y asistenciales, garantizando su confidencialidad, resguardo y protección conforme a la legislación aplicable y al aviso de privacidad de la clínica.
+
+Esta autorización no comprende la publicación, difusión o utilización de las imágenes con fines publicitarios, comerciales, académicos o en redes sociales, para los cuales deberá recabarse mi autorización expresa, específica y por separado.
+
+Autorizo la toma de fotografías y/o videos para:
+
+-Uso educativo o en redes sociales
+
+( ) Rostro completo
+( ) Solo Sonrisa
+( ) No autorizo`,
 
   'Implante dental': `CONSENTIMIENTO INFORMADO PARA COLOCACIÓN DE IMPLANTE DENTAL
 
@@ -235,7 +288,22 @@ Yo, el/la paciente abajo firmante, declaro que he sido informado/a sobre:
 
 3. Se me ha informado que el proceso completo (cirugía + prótesis) puede tomar entre 3 a 9 meses.
 
-4. Me comprometo a mantener una higiene oral adecuada y asistir a los controles periódicos.`,
+4. Me comprometo a mantener una higiene oral adecuada y asistir a los controles periódicos.
+Registro fotográfico y documentación clínica
+
+Se me ha informado que, como parte de los procedimientos de atención odontológica, es necesario realizar registros fotográficos intraorales y extraorales, según corresponda, antes, durante y después del tratamiento, con la finalidad de documentar mi estado de salud bucodental, facilitar el diagnóstico, planificar el tratamiento, evaluar su evolución e integrar adecuadamente mi expediente clínico.
+
+Mediante la firma del presente consentimiento, autorizo expresamente a Clínica Dental Almar y a su personal autorizado a realizar, almacenar y utilizar dichas fotografías exclusivamente con fines clínicos y asistenciales, garantizando su confidencialidad, resguardo y protección conforme a la legislación aplicable y al aviso de privacidad de la clínica.
+
+Esta autorización no comprende la publicación, difusión o utilización de las imágenes con fines publicitarios, comerciales, académicos o en redes sociales, para los cuales deberá recabarse mi autorización expresa, específica y por separado.
+
+Autorizo la toma de fotografías y/o videos para:
+
+-Uso educativo o en redes sociales
+
+( ) Rostro completo
+( ) Solo Sonrisa
+( ) No autorizo`,
 
   'Blanqueamiento dental': `CONSENTIMIENTO INFORMADO PARA BLANQUEAMIENTO DENTAL
 
@@ -270,11 +338,18 @@ reversible y no causa daño permanente, desapareciendo en un corto periodo de ti
 
 7. CONTRAINDICACIONES informadas: embarazo, lactancia, menores de edad, alergia a peróxidos.
 
+Registro fotográfico y documentación clínica
+
+Se me ha informado que, como parte de los procedimientos de atención odontológica, es necesario realizar registros fotográficos intraorales y extraorales, según corresponda, antes, durante y después del tratamiento, con la finalidad de documentar mi estado de salud bucodental, facilitar el diagnóstico, planificar el tratamiento, evaluar su evolución e integrar adecuadamente mi expediente clínico.
+
+Mediante la firma del presente consentimiento, autorizo expresamente a Clínica Dental Almar y a su personal autorizado a realizar, almacenar y utilizar dichas fotografías exclusivamente con fines clínicos y asistenciales, garantizando su confidencialidad, resguardo y protección conforme a la legislación aplicable y al aviso de privacidad de la clínica.
+
+Esta autorización no comprende la publicación, difusión o utilización de las imágenes con fines publicitarios, comerciales, académicos o en redes sociales, para los cuales deberá recabarse mi autorización expresa, específica y por separado.
+
 AUTORIZACIÓN PARA FOTOGRAFIAS Y VIDEOS 
 
 Autorizo la toma de fotografías y/o videos para:
--Documentación clínica.
--Seguimiento
+
 -Uso educativo o en redes sociales
 
 ( ) Rostro completo
@@ -290,7 +365,25 @@ Yo, el/la paciente abajo firmante, declaro que:
 2. Se me han explicado los riesgos, beneficios y alternativas del procedimiento.
 3. He tenido la oportunidad de hacer preguntas y todas han sido respondidas.
 4. Autorizo al profesional a realizar el tratamiento descrito.
-5. Entiendo que pueden surgir situaciones imprevistas durante el procedimiento que requieran modificaciones al plan original.`
+5. Entiendo que pueden surgir situaciones imprevistas durante el procedimiento que requieran modificaciones al plan original.
+
+Registro fotográfico y documentación clínica
+
+Se me ha informado que, como parte de los procedimientos de atención odontológica, es necesario realizar registros fotográficos intraorales y extraorales, según corresponda, antes, durante y después del tratamiento, con la finalidad de documentar mi estado de salud bucodental, facilitar el diagnóstico, planificar el tratamiento, evaluar su evolución e integrar adecuadamente mi expediente clínico.
+
+Mediante la firma del presente consentimiento, autorizo expresamente a Clínica Dental Almar y a su personal autorizado a realizar, almacenar y utilizar dichas fotografías exclusivamente con fines clínicos y asistenciales, garantizando su confidencialidad, resguardo y protección conforme a la legislación aplicable y al aviso de privacidad de la clínica.
+
+Esta autorización no comprende la publicación, difusión o utilización de las imágenes con fines publicitarios, comerciales, académicos o en redes sociales, para los cuales deberá recabarse mi autorización expresa, específica y por separado.
+
+AUTORIZACIÓN PARA FOTOGRAFIAS Y VIDEOS 
+
+Autorizo la toma de fotografías y/o videos para:
+
+-Uso educativo o en redes sociales
+
+( ) Rostro completo
+( ) Solo Sonrisa
+( ) No autorizo`
 };
 
 const cargarConfiguracion = async () => {
