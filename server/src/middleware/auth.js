@@ -36,4 +36,11 @@ const esDoctor = (req, res, next) => {
   next();
 };
 
-module.exports = { auth, esAdmin, esDoctor };
+const esCRM = (req, res, next) => {
+  if (!['administrador', 'recepcionista'].includes(req.usuario?.rol)) {
+    return res.status(403).json({ error: 'Acceso al CRM solo para administradores y recepcionistas.' });
+  }
+  next();
+};
+
+module.exports = { auth, esAdmin, esDoctor, esCRM };
