@@ -7,7 +7,8 @@
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "seed": "node src/seed.js",
-    "seed:crm-demo": "node src/seed-crm-demo.js"
+    "seed:crm-demo": "node src/seed-crm-demo.js",
+    "test:socket": "node --test test/socketSeguro.test.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.883.0",
