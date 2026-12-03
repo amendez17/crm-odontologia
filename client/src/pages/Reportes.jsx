@@ -2,13 +2,13 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
 import { FiDollarSign, FiCalendar, FiTrendingUp, FiAlertCircle, FiMessageCircle, FiDownload } from 'react-icons/fi';
-import { fechaHoy,formatearFecha,formatearFechaHora, formatearHora} from '../utils/fecha';
+import { fechaHoy,formatearFecha,formatearFechaHora, formatearHora, fechaCalendario, fechaDesdeCalendario} from '../utils/fecha';
 
-const HOY = new Date();
-const INICIO_MES = fechaHoy(new Date(HOY.getFullYear(), HOY.getMonth(), 1));
-const FIN_MES = fechaHoy(new Date(HOY.getFullYear(), HOY.getMonth() + 1, 0));
 
 export default function Reportes() {
+  const HOY = fechaCalendario(fechaHoy());
+  const INICIO_MES = fechaDesdeCalendario(new Date(Date.UTC(HOY.getUTCFullYear(), HOY.getUTCMonth(), 1)));
+  const FIN_MES = fechaDesdeCalendario(new Date(Date.UTC(HOY.getUTCFullYear(), HOY.getUTCMonth()+1, 0)));
   const [tab, setTab] = useState('ingresos');
   const [desde, setDesde] = useState(INICIO_MES);
   const [hasta, setHasta] = useState(FIN_MES);
@@ -177,19 +177,19 @@ const exportarPagos = async () => {
           <div className="flex gap-2 flex-wrap">
             <button onClick={() => { setDesde(INICIO_MES); setHasta(FIN_MES); }} className="btn-secondary text-sm">Este mes</button>
             <button onClick={() => {
-              const d = new Date(HOY.getFullYear(), HOY.getMonth() - 1, 1);
-              const h = new Date(HOY.getFullYear(), HOY.getMonth(), 0);
-             setDesde(fechaHoy(d)); setHasta(fechaHoy(h));
+              const d = new Date(Date.UTC(HOY.getUTCFullYear(), HOY.getUTCMonth() - 1, 1));
+              const h = new Date(Date.UTC(HOY.getUTCFullYear(), HOY.getUTCMonth(), 0));
+             setDesde(fechaDesdeCalendario(d)); setHasta(fechaDesdeCalendario(h));
             }} className="btn-secondary text-sm">Mes anterior</button>
             <button onClick={() => {
-              const q = Math.floor(HOY.getMonth() / 3) * 3;
-              const d = fechaHoy(new Date(HOY.getFullYear(), q, 1));
-              const h = fechaHoy(new Date(HOY.getFullYear(), q + 3, 0));
+              const q = Math.floor(HOY.getUTCMonth() / 3) * 3;
+              const d = fechaDesdeCalendario(new Date(Date.UTC(HOY.getUTCFullYear(), q, 1)));
+              const h = fechaDesdeCalendario(new Date(Date.UTC(HOY.getUTCFullYear(), q + 3, 0)));
               setDesde(d); setHasta(h);
             }} className="btn-secondary text-sm">Trimestre</button>
             <button onClick={() => {
-             const d = fechaHoy(new Date(HOY.getFullYear(), 0, 1));
-              const h = fechaHoy(new Date(HOY.getFullYear(), 11, 31));
+             const d = fechaDesdeCalendario(new Date(Date.UTC(HOY.getUTCFullYear(), 0, 1)));
+              const h = fechaDesdeCalendario(new Date(Date.UTC(HOY.getUTCFullYear(), 11, 31)));
           setDesde(d); setHasta(h);
             }} className="btn-secondary text-sm">Este año</button>
           </div>
