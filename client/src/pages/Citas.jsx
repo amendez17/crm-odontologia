@@ -4,7 +4,7 @@ import Modal from '../components/Modal';
 import toast from 'react-hot-toast';
 import { FiFileText } from 'react-icons/fi';
 import {FiPlus, FiEdit2, FiTrash2, FiChevronLeft, FiChevronRight,FiList, FiGrid, FiFilter, FiMessageCircle, FiCalendar} from 'react-icons/fi';
-import {fechaHoy, formatearFecha, formatearFechaHora, formatearHora, fechaLarga} from '../utils/fecha';
+import {fechaHoy, formatearFecha, formatearFechaHora, formatearHora, fechaLarga, fechaCalendario, fechaDesdeCalendario, minutosLocal, fechaCorta} from '../utils/fecha';
 import { suscribirActualizaciones } from '../socket';
 
 const ESTADOS = {
@@ -33,13 +33,13 @@ const HORA_FIN = 22; // 10 PM
 
 
 function getInicioSemana(fecha) {
-  const d = new Date(fecha + 'T12:00:00');
+  const d = fechaCalendario(fecha);
 
-  const dia = d.getDay(); // domingo = 0
+  const dia = d.getUTCDay(); // domingo = 0
 
   const inicio = new Date(d);
 
-  inicio.setDate(d.getDate() - dia);
+  inicio.setUTCDate(d.getUTCDate() - dia);
 
   return inicio;
 }
@@ -47,27 +47,27 @@ function getInicioSemana(fecha) {
 function getDiasSemana(fecha) { const inicio = getInicioSemana(fecha);
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(inicio);
-    d.setDate(inicio.getDate() + i);
+    d.setUTCDate(inicio.getUTCDate() + i);
      return (
-      d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') );
+      d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0') );
   });
 }
 function getMesGrid(fecha) {
-  const d = new Date(fecha + 'T12:00:00');
-  const año = d.getFullYear();
-  const mes = d.getMonth();
-  const primerDia = new Date(año, mes, 1);
-  const ultimoDia = new Date(año, mes + 1, 0);
-  let inicioGrid = primerDia.getDay();
+  const d = fechaCalendario(fecha);
+  const año = d.getUTCFullYear();
+  const mes = d.getUTCMonth();
+  const primerDia = new Date(Date.UTC(año, mes, 1));
+  const ultimoDia = new Date(Date.UTC(año, mes + 1, 0));
+  let inicioGrid = primerDia.getUTCDay();
   const dias = [];
   for (let i = inicioGrid; i > 0; i--) {
-    dias.push({fecha: fechaHoy(new Date(año, mes, 1 - i)),mesActual: false});
+    dias.push({fecha: fechaDesdeCalendario(new Date(Date.UTC(año, mes, 1 - i))),mesActual: false});
   }
-  for (let i = 1; i <= ultimoDia.getDate(); i++) {dias.push({fecha: fechaHoy(new Date(año, mes, i)),mesActual: true});
+  for (let i = 1; i <= ultimoDia.getUTCDate(); i++) {dias.push({fecha: fechaDesdeCalendario(new Date(Date.UTC(año, mes, i))),mesActual: true});
 }  let ext = 1;
   while (dias.length % 7 !== 0) {
   dias.push({
-    fecha: fechaHoy(new Date(año, mes + 1, ext++)),
+    fecha: fechaDesdeCalendario(new Date(Date.UTC(año, mes + 1, ext++))),
     mesActual: false
   });
 }
@@ -185,8 +185,7 @@ export default function Citas() {
   const [citaSeleccionada, setCitaSeleccionada] = useState(null);
   const [busquedaPaciente, setBusquedaPaciente] = useState('');
   const minutosActuales =
-  horaActual.getHours() * 60
-  + horaActual.getMinutes();
+  minutosLocal(horaActual);
   const HORAS = Array.from(
   { length: HORA_FIN - HORA_INICIO + 1 },
   (_, i) => HORA_INICIO + i
@@ -347,9 +346,9 @@ const pacientesFiltrados = useMemo(() => {
   const cargarMes = async () => {
     setLoading(true);
     try {
-      const d = new Date(fecha + 'T12:00:00');
-      const desde = fechaHoy(new Date(d.getFullYear(), d.getMonth(), 1));
-      const hasta = fechaHoy(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+      const d = fechaCalendario(fecha);
+      const desde = fechaDesdeCalendario(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)));
+      const hasta = fechaDesdeCalendario(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)));
       const params = { desde, hasta };
       if (filtroDoctor) params.doctor_id = filtroDoctor;
       if (filtroEstado) params.estado = filtroEstado;
@@ -393,22 +392,22 @@ const pacientesFiltrados = useMemo(() => {
   // ── Navegación ──────────────────────────────────────────────────────────────
 
   const cambiarPeriodo = (dir) => {
-  const d = new Date(fecha + 'T12:00:00');
+  const d = fechaCalendario(fecha);
 
   if (vista === 'dia') {
-    d.setDate(d.getDate() + dir);
+    d.setUTCDate(d.getUTCDate() + dir);
   } else if (vista === 'semana') {
-    d.setDate(d.getDate() + dir * 7);
+    d.setUTCDate(d.getUTCDate() + dir * 7);
   } else {
-    d.setMonth(d.getMonth() + dir);
+    d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + dir);
   }
 
-  setFecha(fechaHoy(d));
+  setFecha(fechaDesdeCalendario(d));
 };
 
   const formatFecha = (f) => { return fechaLarga(f);};
-  const formatFechaCorta = (f) => { return new Date(f).toLocaleDateString('es-MX', { timeZone: 'America/Mazatlan', day: 'numeric', month: 'short'});};
-  const getNombreMes     = ()  => { const d = new Date(fecha + 'T12:00:00'); return `${MESES[d.getMonth()]} ${d.getFullYear()}`; };
+  const formatFechaCorta = fechaCorta;
+  const getNombreMes     = ()  => { const d = fechaCalendario(fecha); return `${MESES[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
 
   const getPeriodoLabel = () => {
     if (vista === 'dia')    return formatFecha(fecha);
@@ -774,7 +773,7 @@ const renderVistaSemana = () => {
 
         {diasSemana.map((dia, i) => {
 
-          const d = new Date(dia + 'T12:00:00');
+          const d = fechaCalendario(dia);
 
           return (
             <div
@@ -786,7 +785,7 @@ const renderVistaSemana = () => {
               </div>
 
               <div className="font-bold text-xs md:text-base">
-                {d.getDate()}
+                {d.getUTCDate()}
               </div>
             </div>
           );
@@ -948,7 +947,7 @@ const renderVistaSemana = () => {
             const citasDia = citasMes[dia] || [];
             const esHoy = dia === hoy;
             const isTarget = dropTarget?.fecha === dia;
-            const d = new Date(dia + 'T12:00:00');
+            const d = fechaCalendario(dia);
             const maxVisible = 3;
             const extra = citasDia.length - maxVisible;
             return (
@@ -970,7 +969,7 @@ const renderVistaSemana = () => {
                       'text-surface-700 hover:bg-primary-100'
                     }`}
                   >
-                    {d.getDate()}
+                    {d.getUTCDate()}
                   </button>
                   {mesActual && (
                     <button
