@@ -27,6 +27,10 @@ const CrmCampana = require('./CrmCampana');
 const CrmCampanaDestinatario = require('./CrmCampanaDestinatario');
 const CrmPlantillaCampana = require('./CrmPlantillaCampana');
 
+const InventarioProveedor = require('./InventarioProveedor');
+const InventarioInsumo = require('./InventarioInsumo');
+InventarioInsumo.belongsTo(InventarioProveedor, { foreignKey: 'proveedor_id', as: 'proveedor', onDelete: 'RESTRICT' });
+
 // --- Asociaciones ---
 
 //Presupuestos-Citas
@@ -190,5 +194,7 @@ module.exports = {
   CrmPerfil,
   CrmCampana,
   CrmCampanaDestinatario,
-  CrmPlantillaCampana
+  CrmPlantillaCampana,
+  InventarioProveedor,
+  InventarioInsumo
 };
