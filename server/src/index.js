@@ -2,6 +2,8 @@ const express = require('express');
 const cors = require('cors');
 const http = require('http');
 const { Server } = require('socket.io');
+const jwt = require('jsonwebtoken');
+const { configurarSocketSeguro } = require('./middleware/socketSeguro');
 
 require('dotenv').config();
 
@@ -32,6 +34,10 @@ const corsOptions = {
 
 const io = new Server(server, {
   cors: corsOptions,
+  allowRequest(req, callback) {
+    const origen = req.headers.origin;
+    callback(null, !origen || origenesPermitidos.includes(origen));
+  },
 
   transports: ['websocket'],
 
@@ -39,14 +45,8 @@ const io = new Server(server, {
   pingInterval: 25000,
 });
 
-io.on('connection', (socket) => {
-  console.log('Usuario conectado:', socket.id);
-
-  socket.on('disconnect', () => {
-    console.log('Usuario desconectado:', socket.id);
-  });
-});
-app.set('io', io);
+const avisos = configurarSocketSeguro(io, { jwt, Usuario, secret: process.env.JWT_SECRET });
+app.set('io', avisos);
 // Middleware
 app.use(cors(corsOptions));
 app.use(express.json({ limit: '1mb' }));
@@ -61,7 +61,7 @@ app.use((req, res, next) => {
 });
 
 app.use((req, res, next) => {
-  req.io = io;
+  req.io = avisos;
   next();
 });
 

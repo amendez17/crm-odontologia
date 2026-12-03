@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
-import api from '../api/axios';
+import { sincronizarSocket, cerrarSocket } from '../socket';
 
 const AuthContext = createContext();
 
@@ -19,7 +19,16 @@ export function AuthProvider({ children }) {
       sessionStorage.getItem('usuario');
 
     if (token && userData) {
-      setUsuario(JSON.parse(userData));
+      try {
+        setUsuario(JSON.parse(userData));
+        sincronizarSocket();
+      } catch (_) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('usuario');
+        sessionStorage.removeItem('token');
+        sessionStorage.removeItem('usuario');
+        cerrarSocket();
+      }
     }
 
     setLoading(false);
@@ -45,6 +54,7 @@ export function AuthProvider({ children }) {
     }
 
     setUsuario(userData);
+    sincronizarSocket();
   };
 
   const logout = () => {
@@ -55,6 +65,7 @@ export function AuthProvider({ children }) {
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('usuario');
 
+    cerrarSocket();
     setUsuario(null);
   };
 

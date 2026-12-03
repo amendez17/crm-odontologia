@@ -4,7 +4,7 @@ import Modal from '../components/Modal';
 import toast from 'react-hot-toast';
 import { FiPlus, FiSearch, FiEye, FiTrash2, FiPrinter, FiFilter, FiDownload, FiEdit} from 'react-icons/fi';
 import { formatearFecha, fechaHoy } from '../utils/fecha';
-import socket from '../socket';
+import { suscribirActualizaciones } from '../socket';
 import { useMemo } from 'react';
 
 const ESTADOS = {
@@ -124,25 +124,8 @@ setTotalPresupuestos(data.total || 0);
 }, [textoBusqueda]);
 useEffect(() => {cargar();}, [filtroEstado, filtroPaciente, busquedaPresupuesto, pagina]);
  useEffect(() => { cargarDatos(); }, []);
-useEffect(() => {
-
-  const handleActualizar = () => {
-    cargar();
-  };
-socket.on('reconnect', () => {
-  cargar();
-});
-  socket.on('presupuesto_creado', handleActualizar);
-  socket.on('presupuesto_actualizado', handleActualizar);
-  socket.on('presupuesto_eliminado', handleActualizar);
-
-  return () => {
-    socket.off('presupuesto_creado', handleActualizar);
-    socket.off('presupuesto_actualizado', handleActualizar);
-    socket.off('presupuesto_eliminado', handleActualizar);
-  };
-
-}, []);
+useEffect(() => suscribirActualizaciones(['presupuestos:actualizados'], () => cargar()),
+  [filtroEstado, filtroPaciente, busquedaPresupuesto, pagina]);
   const agregarDetalle = () => {
     setDetalles([...detalles, { tratamiento_id: '', pieza_dental: '', precio: '' }]);
   };

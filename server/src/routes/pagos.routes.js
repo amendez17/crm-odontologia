@@ -230,12 +230,6 @@ router.delete(
 
       await pago.destroy();
 
-      // SOCKET PAGO ELIMINADO
-      req.app.get('io').emit(
-        'pago-eliminado',
-        pago.id
-      );
-
       // RECALCULAR PRESUPUESTO
       if (presupuestoId) {
 
@@ -317,6 +311,9 @@ router.delete(
           );
         }
       }
+
+      // Avisar después de recalcular el presupuesto.
+      req.app.get('io').emit('pago-eliminado');
 
       res.json({
         message: 'Pago eliminado.'

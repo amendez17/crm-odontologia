@@ -8,7 +8,7 @@ import toast from 'react-hot-toast';
 import { FiArrowLeft, FiPlus, FiPrinter, FiCalendar, FiMapPin, FiPhone, FiAlertTriangle, FiAward,FiEdit2, FiTrash2, FiFileText, FiUser, FiClock, FiUploadCloud, FiImage, FiExternalLink } from 'react-icons/fi';
 import { fechaHoy } from '../utils/fecha';
 import { optimizarImagenes } from '../utils/optimizarImagen';
-import socket from '../socket';
+import { suscribirActualizaciones } from '../socket';
 import { useAuth } from '../context/AuthContext';
 
 const notaClinicaVacia = () => ({
@@ -93,42 +93,22 @@ export default function PacienteDetalle() {
   const [modalEditarReceta, setModalEditarReceta] = useState(false);
 
 useEffect(() => {
-
-  socket.on('pago-creado', (nuevoPago) => {
-    setPaciente(prev => {
-      if (!prev) return prev;
-
-      return {
-        ...prev,
-        pagos: [nuevoPago, ...(prev.pagos || [])]
-      };
-    });
-
-    cargarBalance();
-    socket.on('reconnect', () => {
-  cargar();
-});
-  });
-
-  socket.on('pago-eliminado', (id) => {
-    setPaciente(prev => {
-      if (!prev) return prev;
-
-      return {
-        ...prev,
-        pagos: (prev.pagos || []).filter(p => p.id !== id)
-      };
-    });
-
-    cargarBalance();
-  });
-
-  return () => {
-    socket.off('pago-creado');
-    socket.off('pago-eliminado');
+  let vigente = true;
+  const actualizar = async () => {
+    const resultados = await Promise.allSettled([
+      api.get(`/pacientes/${id}`),
+      api.get(`/reportes/balance/${id}`)
+    ]);
+    if (!vigente) return;
+    if (resultados[0].status === 'fulfilled') setPaciente(resultados[0].value.data);
+    if (resultados[1].status === 'fulfilled') setBalance(resultados[1].value.data);
   };
-
-}, []);
+  const cancelar = suscribirActualizaciones(
+    ['pagos:actualizados', 'presupuestos:actualizados', 'citas:actualizadas'],
+    actualizar
+  );
+  return () => { vigente = false; cancelar(); };
+}, [id]);
 
   const cargarBalance = async () => {
   try {
@@ -802,6 +782,7 @@ ${paciente.alergias ? `
         requiere_factura: formPago.requiere_factura
       });
       toast.success('Pago registrado');
+      cargar();
       setModalPago(false);
       setFormPago({ monto: '', metodo_pago: 'efectivo', fecha: fechaHoy(), presupuesto_id: '', numero_recibo: '', notas: '', requiere_factura: false });
     } catch (err) {

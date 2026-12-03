@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { FiFileText } from 'react-icons/fi';
 import {FiPlus, FiEdit2, FiTrash2, FiChevronLeft, FiChevronRight,FiList, FiGrid, FiFilter, FiMessageCircle, FiCalendar} from 'react-icons/fi';
 import {fechaHoy, formatearFecha, formatearFechaHora, formatearHora, fechaLarga} from '../utils/fecha';
-import socket from '../socket';
+import { suscribirActualizaciones } from '../socket';
 
 const ESTADOS = {
   programada:  { cls: 'bg-blue-100 text-blue-700',   label: 'Programada' },
@@ -277,76 +277,8 @@ const upsertCitaAgrupada = (grupos, cita) => {
 
   return copia;
 };
-useEffect(() => {
-socket.on('reconnect', () => {
-  cargar();
-});
-  socket.on('cita-creada', (nuevaCita) => {
-
-    // Vista día
-    setCitas(prev => upsertCita(prev, nuevaCita));
-
-    // Vista semana
-    setCitasSemana(prev => upsertCitaAgrupada(prev, nuevaCita));
-
-    // Vista mes
-    setCitasMes(prev => upsertCitaAgrupada(prev, nuevaCita));
-
-  });
-
- socket.on('cita-editada', (citaActualizada) => {
-
-  // Día
-  setCitas(prev => upsertCita(prev, citaActualizada));
-
-  // Semana
-  setCitasSemana(prev => upsertCitaAgrupada(prev, citaActualizada));
-
-  // Mes
-  setCitasMes(prev => upsertCitaAgrupada(prev, citaActualizada));
-
-});
-
-  socket.on('cita-eliminada', (id) => {
-
-    setCitas(prev =>
-      prev.filter(c => c.id !== id)
-    );
-
-    setCitasSemana(prev => {
-
-      const copia = { ...prev };
-
-      Object.keys(copia).forEach(fecha => {
-        copia[fecha] =
-          copia[fecha].filter(c => c.id !== id);
-      });
-
-      return copia;
-    });
-
-    setCitasMes(prev => {
-
-      const copia = { ...prev };
-
-      Object.keys(copia).forEach(fecha => {
-        copia[fecha] =
-          copia[fecha].filter(c => c.id !== id);
-      });
-
-      return copia;
-    });
-
-  });
-
-  return () => {
-  socket.off('reconnect');
-  socket.off('cita-creada');
-  socket.off('cita-editada');
-  socket.off('cita-eliminada');
-};
-
-}, []);
+useEffect(() => suscribirActualizaciones(['citas:actualizadas'], () => cargar()),
+  [fecha, vista, filtroDoctor, filtroEstado]);
   
   useEffect(() => {
   const cargarUsuario = async () => {
@@ -698,6 +630,7 @@ const fechaFmt = fechaLarga(cita.fecha);
       }
       await api.put(`/citas/${cita.id}`, updates);
       toast.success('Cita reprogramada');
+       cargar();
    
     } catch { toast.error('Error al reprogramar la cita'); }
   };
