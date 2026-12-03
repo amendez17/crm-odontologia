@@ -1,3 +1,4 @@
+import { formatearFecha } from '../utils/fecha';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -112,7 +113,7 @@ export default function PipelineCRM() {
                 <div className="flex items-start justify-between gap-2"><h3 className="text-sm font-bold leading-tight text-slate-900">{o.titulo}</h3><FiEdit2 className="shrink-0 text-slate-300" size={13} /></div>
                 <p className="mt-1 text-xs text-slate-500"><FiUser className="mr-1 inline" />{o.paciente?.nombre} {o.paciente?.apellido}</p>
                 {o.tratamiento_interes && <p className="mt-1 truncate text-[11px] text-slate-400">{o.tratamiento_interes}</p>}
-                <div className="mt-3 flex items-end justify-between"><b className="text-sm text-slate-900">{moneda.format(o.valor || 0)}</b>{o.cierre_estimado && <span className="text-[10px] text-slate-400"><FiCalendar className="mr-1 inline" />{new Date(`${o.cierre_estimado}T12:00:00`).toLocaleDateString('es-MX')}</span>}</div>
+                <div className="mt-3 flex items-end justify-between"><b className="text-sm text-slate-900">{moneda.format(o.valor || 0)}</b>{o.cierre_estimado && <span className="text-[10px] text-slate-400"><FiCalendar className="mr-1 inline" />{formatearFecha(o.cierre_estimado)}</span>}</div>
                 <select aria-label="Cambiar etapa" value={o.etapa_id} onClick={e => e.stopPropagation()} onChange={e => mover(o.id, e.target.value)} className="mt-3 w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs md:hidden">{data.etapas.map(e => <option key={e.id} value={e.id}>{e.nombre}</option>)}</select>
               </article>)}
               {!oportunidades.length && <div className="flex h-28 items-center justify-center rounded-xl border border-dashed border-slate-200 text-xs text-slate-400">Arrastra una oportunidad aquí</div>}
