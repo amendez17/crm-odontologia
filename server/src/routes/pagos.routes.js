@@ -3,6 +3,7 @@ const { Pago, Paciente, Presupuesto } = require('../models');
 const { auth } = require('../middleware/auth');
 const { registrarActividad } = require('../middleware/logger');
 const { Op } = require('sequelize');
+const { centavos, saldoCentavos, pagadoCentavos, estadoPago } = require('../utils/saldoPresupuesto');
 const router = express.Router();
 
 // GET /api/pagos
@@ -43,6 +44,9 @@ router.post(
         monto
       } = req.body;
 
+      if (!Number.isFinite(Number(monto)) || Number(monto) <= 0 || centavos(monto) / 100 !== Number(monto)) {
+        return res.status(400).json({ error: 'Monto inválido.' });
+      }
       let presupuesto = null;
 
       // SOLO SI EL PAGO TIENE PRESUPUESTO
@@ -67,16 +71,7 @@ router.post(
           });
         }
 
-        // TOTAL PAGADO
-        const totalPagado = presupuesto.pagos.reduce(
-          (sum, p) => sum + parseFloat(p.monto),
-          0
-        );
-
-        // SALDO RESTANTE
-        const saldoRestante =
-          parseFloat(presupuesto.total) -
-          totalPagado;
+        const saldoRestante = saldoCentavos(presupuesto);
 
         // YA LIQUIDADO
         if (saldoRestante <= 0) {
@@ -86,9 +81,9 @@ router.post(
         }
 
         // SOBREPAGO
-        if (parseFloat(monto) > saldoRestante) {
+        if (centavos(monto) > saldoRestante) {
           return res.status(400).json({
-            error: `El pago excede el saldo restante de $${saldoRestante.toLocaleString()}`
+            error: `El pago excede el saldo restante de $${(saldoRestante / 100).toLocaleString()}`
           });
         }
       }
@@ -104,39 +99,7 @@ router.post(
      // SI HAY PRESUPUESTO → ACTUALIZAR ESTADO
 if (presupuesto) {
 
-  const totalPagadoActualizado =
-    presupuesto.pagos.reduce(
-      (sum, p) => sum + parseFloat(p.monto),
-      0
-    ) + parseFloat(monto);
-
-  const totalPresupuesto =
-    parseFloat(presupuesto.total);
-
-  let nuevoEstado = 'pendiente';
-
-  // SIN PAGOS
-  if (totalPagadoActualizado <= 0) {
-
-    nuevoEstado = 'pendiente';
-
-  }
-
-  // PAGO PARCIAL
-  else if (
-    totalPagadoActualizado < totalPresupuesto
-  ) {
-
-    nuevoEstado = 'en_curso';
-
-  }
-
-  // LIQUIDADO
-  else {
-
-    nuevoEstado = 'finalizado';
-
-  }
+  const nuevoEstado = estadoPago(presupuesto, pagadoCentavos(presupuesto.pagos) + centavos(monto));
 
   await presupuesto.update({
     estado: nuevoEstado
@@ -248,40 +211,7 @@ router.delete(
 
         if (presupuesto) {
 
-          const totalPagado =
-            presupuesto.pagos.reduce(
-              (sum, p) =>
-                sum + parseFloat(p.monto),
-              0
-            );
-
-          const totalPresupuesto =
-            parseFloat(presupuesto.total);
-
-          let nuevoEstado = 'pendiente';
-
-          // SIN PAGOS
-          if (totalPagado <= 0) {
-
-            nuevoEstado = 'pendiente';
-
-          }
-
-          // PAGO PARCIAL
-          else if (
-            totalPagado < totalPresupuesto
-          ) {
-
-            nuevoEstado = 'en_curso';
-
-          }
-
-          // LIQUIDADO
-          else {
-
-            nuevoEstado = 'finalizado';
-
-          }
+          const nuevoEstado = estadoPago(presupuesto, pagadoCentavos(presupuesto.pagos));
 
           await presupuesto.update({
             estado: nuevoEstado
