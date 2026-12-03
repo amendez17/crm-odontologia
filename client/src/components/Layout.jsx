@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Outlet, NavLink, useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
-import socket from '../socket';
+import { suscribirActualizaciones } from '../socket';
 import Modal from './Modal';
 import toast from 'react-hot-toast';
 import {
@@ -85,27 +85,10 @@ export default function Layout() {
     return () => clearInterval(interval);
   }, []);
 
-  useEffect(() => {
-    const actualizarPorCita = cita => {
-      if (cita?.estado === 'completada') {
-        setNotificaciones(actuales => actuales.filter(item =>
-          item.clave !== `cita-${cita.id}` && item.clave !== `limpieza-${cita.paciente_id}`
-        ));
-      }
-      cargarNotificaciones();
-    };
-    const actualizarSinDatos = () => cargarNotificaciones();
-    socket.on('cita-creada', actualizarPorCita);
-    socket.on('cita-editada', actualizarPorCita);
-    socket.on('cita-eliminada', actualizarSinDatos);
-    socket.on('reconnect', actualizarSinDatos);
-    return () => {
-      socket.off('cita-creada', actualizarPorCita);
-      socket.off('cita-editada', actualizarPorCita);
-      socket.off('cita-eliminada', actualizarSinDatos);
-      socket.off('reconnect', actualizarSinDatos);
-    };
-  }, []);
+  useEffect(() => suscribirActualizaciones(
+    ['citas:actualizadas', 'pagos:actualizados'],
+    cargarNotificaciones
+  ), []);
 
   const enlaceWhatsAppLimpieza = paciente => {
     const digitos = String(paciente.telefono || '').replace(/\D/g, '');
