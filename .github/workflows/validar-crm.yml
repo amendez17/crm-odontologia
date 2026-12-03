@@ -1,0 +1,35 @@
+name: Validar CRM
+on:
+  push:
+    branches: [fix/crm-acceso-roles]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.14.1'
+      - run: npm ci
+      - run: node --test test/crmRoles.test.js test/socketSeguro.test.js
+      - run: node --check src/middleware/auth.js && node --check src/routes/crm.routes.js && node --check src/routes/crm-operaciones.routes.js
+      - run: npm audit --omit=dev
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.14.1'
+      - run: npm ci
+      - run: npm run build

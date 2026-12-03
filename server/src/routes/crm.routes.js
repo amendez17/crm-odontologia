@@ -4,7 +4,7 @@ const {
   Paciente, Cita, Pago, Presupuesto, Usuario, CrmOportunidad, CrmEtapa, CrmTarea,
   CrmCampana, CrmCampanaDestinatario
 } = require('../models');
-const { auth } = require('../middleware/auth');
+const { auth, esCRM } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -34,7 +34,7 @@ const proximoCumpleanios = (fechaNacimiento) => {
   return { fecha: fechaLocal(proximo), dias: Math.ceil((proximo - hoy) / 86400000) };
 };
 
-router.get('/resumen', auth, async (_req, res) => {
+router.get('/resumen', auth, esCRM, async (_req, res) => {
   try {
     const hoy = fechaLocal();
     const hasta = fechaLocal(sumarDias(new Date(), 30));

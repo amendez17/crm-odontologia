@@ -5,7 +5,7 @@ const {
   CrmEtapa, CrmOportunidad, CrmTarea, CrmNota, CrmPerfil,
   CrmCampana, CrmCampanaDestinatario, CrmPlantillaCampana
 } = require('../models');
-const { auth } = require('../middleware/auth');
+const { auth, esCRM } = require('../middleware/auth');
 const { registrarActividad } = require('../middleware/logger');
 
 const router = express.Router();
@@ -151,7 +151,7 @@ const incluirOportunidad = [
   { model: Usuario, as: 'responsable', attributes: ['id', 'nombre', 'apellido'] }
 ];
 
-router.get('/plantillas-campana', auth, async (_req, res) => {
+router.get('/plantillas-campana', auth, esCRM, async (_req, res) => {
   try {
     res.json(await asegurarPlantillas());
   } catch (error) {
@@ -159,7 +159,7 @@ router.get('/plantillas-campana', auth, async (_req, res) => {
   }
 });
 
-router.get('/campanas', auth, async (_req, res) => {
+router.get('/campanas', auth, esCRM, async (_req, res) => {
   try {
     const campanas = await CrmCampana.findAll({
       include: [
@@ -174,7 +174,7 @@ router.get('/campanas', auth, async (_req, res) => {
   }
 });
 
-router.get('/campanas/:id', auth, async (req, res) => {
+router.get('/campanas/:id', auth, esCRM, async (req, res) => {
   try {
     const campana = await CrmCampana.findByPk(req.params.id, {
       include: [
@@ -194,7 +194,7 @@ router.get('/campanas/:id', auth, async (req, res) => {
   }
 });
 
-router.post('/campanas/previsualizar', auth, async (req, res) => {
+router.post('/campanas/previsualizar', auth, esCRM, async (req, res) => {
   try {
     const segmento = String(req.body.segmento || 'todos');
     const pacientes = (await construirPacientes360()).filter(paciente =>
@@ -209,7 +209,7 @@ router.post('/campanas/previsualizar', auth, async (req, res) => {
   }
 });
 
-router.post('/campanas', auth, registrarActividad('crear', 'crm_campana'), async (req, res) => {
+router.post('/campanas', auth, esCRM, registrarActividad('crear', 'crm_campana'), async (req, res) => {
   const transaccion = await sequelize.transaction();
   try {
     const nombre = String(req.body.nombre || '').trim();
@@ -248,7 +248,7 @@ router.post('/campanas', auth, registrarActividad('crear', 'crm_campana'), async
   }
 });
 
-router.put('/campanas/:id/lanzar', auth, registrarActividad('lanzar', 'crm_campana'), async (req, res) => {
+router.put('/campanas/:id/lanzar', auth, esCRM, registrarActividad('lanzar', 'crm_campana'), async (req, res) => {
   try {
     const campana = await CrmCampana.findByPk(req.params.id);
     if (!campana) return res.status(404).json({ error: 'Campaña no encontrada.' });
@@ -260,7 +260,7 @@ router.put('/campanas/:id/lanzar', auth, registrarActividad('lanzar', 'crm_campa
   }
 });
 
-router.put('/campanas/:id/finalizar', auth, registrarActividad('finalizar', 'crm_campana'), async (req, res) => {
+router.put('/campanas/:id/finalizar', auth, esCRM, registrarActividad('finalizar', 'crm_campana'), async (req, res) => {
   try {
     const campana = await CrmCampana.findByPk(req.params.id);
     if (!campana) return res.status(404).json({ error: 'Campaña no encontrada.' });
@@ -272,7 +272,7 @@ router.put('/campanas/:id/finalizar', auth, registrarActividad('finalizar', 'crm
   }
 });
 
-router.put('/campanas/destinatarios/:id/estado', auth, registrarActividad('actualizar', 'crm_destinatario'), async (req, res) => {
+router.put('/campanas/destinatarios/:id/estado', auth, esCRM, registrarActividad('actualizar', 'crm_destinatario'), async (req, res) => {
   try {
     const destinatario = await CrmCampanaDestinatario.findByPk(req.params.id, { include: [{ model: CrmCampana, as: 'campana' }] });
     if (!destinatario) return res.status(404).json({ error: 'Destinatario no encontrado.' });
@@ -293,7 +293,7 @@ router.put('/campanas/destinatarios/:id/estado', auth, registrarActividad('actua
   }
 });
 
-router.delete('/campanas/:id', auth, registrarActividad('eliminar', 'crm_campana'), async (req, res) => {
+router.delete('/campanas/:id', auth, esCRM, registrarActividad('eliminar', 'crm_campana'), async (req, res) => {
   try {
     const campana = await CrmCampana.findByPk(req.params.id);
     if (!campana) return res.status(404).json({ error: 'Campaña no encontrada.' });
@@ -305,7 +305,7 @@ router.delete('/campanas/:id', auth, registrarActividad('eliminar', 'crm_campana
   }
 });
 
-router.get('/pacientes-360', auth, async (req, res) => {
+router.get('/pacientes-360', auth, esCRM, async (req, res) => {
   try {
     const buscar = String(req.query.buscar || '').trim().toLowerCase();
     const segmento = String(req.query.segmento || '').trim();
@@ -337,7 +337,7 @@ router.get('/pacientes-360', auth, async (req, res) => {
   }
 });
 
-router.get('/segmentos-rfm', auth, async (_req, res) => {
+router.get('/segmentos-rfm', auth, esCRM, async (_req, res) => {
   try {
     const pacientes = await construirPacientes360();
     const grupos = new Map();
@@ -366,7 +366,7 @@ router.get('/segmentos-rfm', auth, async (_req, res) => {
   }
 });
 
-router.get('/pacientes/:id/360', auth, async (req, res) => {
+router.get('/pacientes/:id/360', auth, esCRM, async (req, res) => {
   try {
     const pacienteId = Number(req.params.id);
     const paciente = (await construirPacientes360()).find(item => item.id === pacienteId);
@@ -406,7 +406,7 @@ router.get('/pacientes/:id/360', auth, async (req, res) => {
   }
 });
 
-router.post('/pacientes/:id/notas', auth, registrarActividad('crear', 'crm_nota'), async (req, res) => {
+router.post('/pacientes/:id/notas', auth, esCRM, registrarActividad('crear', 'crm_nota'), async (req, res) => {
   try {
     const texto = String(req.body.texto || '').trim();
     if (!texto) return res.status(400).json({ error: 'Escribe una nota.' });
@@ -424,7 +424,7 @@ router.post('/pacientes/:id/notas', auth, registrarActividad('crear', 'crm_nota'
   }
 });
 
-router.delete('/notas/:id', auth, registrarActividad('eliminar', 'crm_nota'), async (req, res) => {
+router.delete('/notas/:id', auth, esCRM, registrarActividad('eliminar', 'crm_nota'), async (req, res) => {
   try {
     const nota = await CrmNota.findByPk(req.params.id);
     if (!nota) return res.status(404).json({ error: 'Nota no encontrada.' });
@@ -436,7 +436,7 @@ router.delete('/notas/:id', auth, registrarActividad('eliminar', 'crm_nota'), as
   }
 });
 
-router.get('/catalogos', auth, async (req, res) => {
+router.get('/catalogos', auth, esCRM, async (req, res) => {
   try {
     const buscar = String(req.query.buscar || '').trim();
     const where = { activo: true };
@@ -456,7 +456,7 @@ router.get('/catalogos', auth, async (req, res) => {
   }
 });
 
-router.get('/pipeline', auth, async (_req, res) => {
+router.get('/pipeline', auth, esCRM, async (_req, res) => {
   try {
     const etapas = await asegurarEtapas();
     const oportunidades = await CrmOportunidad.findAll({ include: incluirOportunidad, order: [['etapa_id', 'ASC'], ['orden', 'ASC'], ['id', 'ASC']] });
@@ -482,7 +482,7 @@ router.get('/pipeline', auth, async (_req, res) => {
   }
 });
 
-router.post('/oportunidades', auth, registrarActividad('crear', 'crm_oportunidad'), async (req, res) => {
+router.post('/oportunidades', auth, esCRM, registrarActividad('crear', 'crm_oportunidad'), async (req, res) => {
   try {
     const { paciente_id, etapa_id, responsable_id, titulo, tratamiento_interes, valor, origen, cierre_estimado, notas } = req.body;
     if (!paciente_id || !etapa_id || !String(titulo || '').trim()) return res.status(400).json({ error: 'Paciente, etapa y título son obligatorios.' });
@@ -502,7 +502,7 @@ router.post('/oportunidades', auth, registrarActividad('crear', 'crm_oportunidad
   }
 });
 
-router.put('/oportunidades/:id', auth, registrarActividad('actualizar', 'crm_oportunidad'), async (req, res) => {
+router.put('/oportunidades/:id', auth, esCRM, registrarActividad('actualizar', 'crm_oportunidad'), async (req, res) => {
   try {
     const oportunidad = await CrmOportunidad.findByPk(req.params.id);
     if (!oportunidad) return res.status(404).json({ error: 'Oportunidad no encontrada.' });
@@ -515,7 +515,7 @@ router.put('/oportunidades/:id', auth, registrarActividad('actualizar', 'crm_opo
   }
 });
 
-router.put('/oportunidades/:id/mover', auth, registrarActividad('mover', 'crm_oportunidad'), async (req, res) => {
+router.put('/oportunidades/:id/mover', auth, esCRM, registrarActividad('mover', 'crm_oportunidad'), async (req, res) => {
   const transaccion = await sequelize.transaction();
   try {
     const oportunidad = await CrmOportunidad.findByPk(req.params.id, { transaction: transaccion });
@@ -545,7 +545,7 @@ router.put('/oportunidades/:id/mover', auth, registrarActividad('mover', 'crm_op
   }
 });
 
-router.delete('/oportunidades/:id', auth, registrarActividad('eliminar', 'crm_oportunidad'), async (req, res) => {
+router.delete('/oportunidades/:id', auth, esCRM, registrarActividad('eliminar', 'crm_oportunidad'), async (req, res) => {
   try {
     const oportunidad = await CrmOportunidad.findByPk(req.params.id);
     if (!oportunidad) return res.status(404).json({ error: 'Oportunidad no encontrada.' });
@@ -556,7 +556,7 @@ router.delete('/oportunidades/:id', auth, registrarActividad('eliminar', 'crm_op
   }
 });
 
-router.get('/tareas', auth, async (req, res) => {
+router.get('/tareas', auth, esCRM, async (req, res) => {
   try {
     const where = {};
     if (req.query.estado) where.estado = req.query.estado;
@@ -586,7 +586,7 @@ router.get('/tareas', auth, async (req, res) => {
   }
 });
 
-router.post('/tareas', auth, registrarActividad('crear', 'crm_tarea'), async (req, res) => {
+router.post('/tareas', auth, esCRM, registrarActividad('crear', 'crm_tarea'), async (req, res) => {
   try {
     if (!String(req.body.titulo || '').trim()) return res.status(400).json({ error: 'El título es obligatorio.' });
     const tarea = await CrmTarea.create({
@@ -606,7 +606,7 @@ router.post('/tareas', auth, registrarActividad('crear', 'crm_tarea'), async (re
   }
 });
 
-router.put('/tareas/:id/toggle', auth, registrarActividad('completar', 'crm_tarea'), async (req, res) => {
+router.put('/tareas/:id/toggle', auth, esCRM, registrarActividad('completar', 'crm_tarea'), async (req, res) => {
   try {
     const tarea = await CrmTarea.findByPk(req.params.id);
     if (!tarea) return res.status(404).json({ error: 'Tarea no encontrada.' });
@@ -618,7 +618,7 @@ router.put('/tareas/:id/toggle', auth, registrarActividad('completar', 'crm_tare
   }
 });
 
-router.delete('/tareas/:id', auth, registrarActividad('eliminar', 'crm_tarea'), async (req, res) => {
+router.delete('/tareas/:id', auth, esCRM, registrarActividad('eliminar', 'crm_tarea'), async (req, res) => {
   try {
     const tarea = await CrmTarea.findByPk(req.params.id);
     if (!tarea) return res.status(404).json({ error: 'Tarea no encontrada.' });
@@ -629,7 +629,7 @@ router.delete('/tareas/:id', auth, registrarActividad('eliminar', 'crm_tarea'), 
   }
 });
 
-router.put('/pacientes/:id/perfil', auth, registrarActividad('actualizar', 'crm_perfil'), async (req, res) => {
+router.put('/pacientes/:id/perfil', auth, esCRM, registrarActividad('actualizar', 'crm_perfil'), async (req, res) => {
   try {
     const [perfil] = await CrmPerfil.findOrCreate({ where: { paciente_id: req.params.id }, defaults: { paciente_id: req.params.id } });
     await perfil.update({
