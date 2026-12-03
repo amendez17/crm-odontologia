@@ -41,7 +41,7 @@ Esta autorización no comprende la publicación, difusión o utilización de las
 AUTORIZACIÓN PARA FOTOGRAFIAS Y VIDEOS 
 
 Autorizo la toma de fotografías y/o videos para:
-- redes sociales
+-Uso educativo o en redes sociales
 
 ( ) Rostro completo
 ( ) Solo Sonrisa
