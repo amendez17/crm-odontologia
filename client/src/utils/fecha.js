@@ -1,174 +1,28 @@
-const timezone = 'America/Mazatlan';
-
-/**
- * YYYY-MM-DD
- * Ideal para inputs date y filtros
- */
-export const fechaHoy = (
-  fecha = new Date()
-) => {
-
-  const date = new Date(fecha);
-
-  const year = date.toLocaleString(
-    'en-US',
-    {
-      timeZone: timezone,
-      year: 'numeric'
-    }
-  );
-
-  const month = date.toLocaleString(
-    'en-US',
-    {
-      timeZone: timezone,
-      month: '2-digit'
-    }
-  );
-
-  const day = date.toLocaleString(
-    'en-US',
-    {
-      timeZone: timezone,
-      day: '2-digit'
-    }
-  );
-
-  return `${year}-${month}-${day}`;
-};
-
-/**
- * 11/05/2026
- */
-export const formatearFecha = (
-  fecha
-) => {
-
-  if (!fecha) return '';
-
-  const fechaSegura =
-    typeof fecha === 'string' &&
-    fecha.length === 10
-      ? `${fecha}T12:00:00`
-      : fecha;
-
-  return new Date(fechaSegura)
-    .toLocaleDateString(
-      'es-MX',
-      {
-        timeZone: timezone,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-      }
-    );
-};
-/**
- * 11/05/2026 08:30 PM
- */
-export const formatearFechaHora = (
-  fecha
-) => {
-
-  if (!fecha) return '';
-
-  return new Date(fecha)
-    .toLocaleString(
-      'es-MX',
-      {
-        timeZone: timezone,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
-      }
-    );
-};
-
-/**
- * 08:30 PM
- */
-export const formatearHora = (
-  fecha
-) => {
-
-  if (!fecha) return '';
-
-  return new Date(fecha)
-    .toLocaleTimeString(
-      'es-MX',
-      {
-        timeZone: timezone,
-        hour: '2-digit',
-        minute: '2-digit'
-      }
-    );
-};
-
-/**
- * lunes, 11 de mayo de 2026
- */
-export const fechaLarga = (
-  fecha
-) => {
-
-  if (!fecha) return '';
-
-  const fechaSegura =
-    typeof fecha === 'string' &&
-    fecha.length === 10
-      ? `${fecha}T12:00:00`
-      : fecha;
-
-  return new Date(fechaSegura)
-    .toLocaleDateString(
-      'es-MX',
-      {
-        timeZone: timezone,
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      }
-    );
-};
-/**
- * Saber si una fecha es hoy
- */
-export const esHoy = (
-  fecha
-) => {
-
-  return (
-    fechaHoy(fecha) === fechaHoy()
-  );
-};
-
-/**
- * Diferencia de días
- */
-export const diasEntre = (
-  fecha1,
-  fecha2
-) => {
-
-  const f1 = new Date(fecha1);
-  const f2 = new Date(fecha2);
-
-  const diferencia =
-    f2.getTime() - f1.getTime();
-
-  return Math.ceil(
-    diferencia / (
-      1000 * 60 * 60 * 24
-    )
-  );
-};
-
-/**
- * Zona horaria usada
- */
-export const obtenerZonaHoraria = () => {
-  return timezone;
-};
+export const ZONA = 'America/Mazatlan';
+const esFecha = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+function partes(valor = new Date()) {
+  return Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:ZONA,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(valor)).map(p=>[p.type,p.value]));
+}
+export function fechaHoy(valor = new Date()) {
+  if(esFecha(valor)) return valor;
+  const p=partes(valor); return p.year+'-'+p.month+'-'+p.day;
+}
+export const fechaCalendario = fecha => new Date(fechaHoy(fecha)+'T12:00:00Z');
+export const fechaDesdeCalendario = d => d.toISOString().slice(0,10);
+export function sumarDias(fecha,dias) { const d=fechaCalendario(fecha);d.setUTCDate(d.getUTCDate()+dias);return fechaDesdeCalendario(d); }
+export function fechaHoraLocal(valor=new Date()) {const p=partes(valor);return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute;}
+export function minutosLocal(valor=new Date()) {const p=partes(valor);return Number(p.hour)*60+Number(p.minute);}
+function formato(valor,opciones) {
+  if(!valor) return '';
+  const d=esFecha(valor)?new Date(valor+'T12:00:00Z'):new Date(valor);
+  if(!Number.isFinite(d.getTime())) return '';
+  return d.toLocaleString('es-MX',{...opciones,timeZone:esFecha(valor)?'UTC':ZONA});
+}
+export const formatearFecha = v => formato(v,{year:'numeric',month:'2-digit',day:'2-digit'});
+export const formatearFechaHora = v => formato(v,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+export const formatearHora = v => formato(v,{hour:'2-digit',minute:'2-digit'});
+export const fechaLarga = v => formato(v,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+export const fechaCorta = v => formato(v,{day:'numeric',month:'short'});
+export const esHoy = v => fechaHoy(v)===fechaHoy();
+export const diasEntre = (a,b) => Math.round((fechaCalendario(b)-fechaCalendario(a))/86400000);
+export const obtenerZonaHoraria = () => ZONA;
