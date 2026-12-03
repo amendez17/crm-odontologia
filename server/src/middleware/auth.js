@@ -8,10 +8,14 @@ const auth = async (req, res, next) => {
       return res.status(401).json({ error: 'Acceso denegado. Token no proporcionado.' });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    if (!Number.isSafeInteger(decoded.id) || !Number.isSafeInteger(decoded.v) ||
+        !Number.isFinite(decoded.exp) || !['administrador', 'doctor', 'recepcionista'].includes(decoded.rol)) {
+      return res.status(401).json({ error: 'Token inválido.' });
+    }
     const usuario = await Usuario.findByPk(decoded.id);
 
-    if (!usuario || !usuario.activo || (decoded.v ?? 0) !== usuario.token_version) {
+    if (!usuario || !usuario.activo || decoded.v !== usuario.token_version || decoded.rol !== usuario.rol) {
       return res.status(401).json({ error: 'Token inválido o usuario inactivo.' });
     }
 
