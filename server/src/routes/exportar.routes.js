@@ -1,3 +1,4 @@
+const { fechaLocal } = require('../utils/fecha');
 const express = require('express');
 const { Paciente, Pago, Cita, Usuario, Presupuesto, DetallePresupuesto, Tratamiento } = require('../models');
 const { auth } = require('../middleware/auth');
@@ -337,7 +338,7 @@ router.get('/presupuestos', auth, async (req, res) => {
     const headers = ['#', 'Fecha', 'Paciente', 'DNI', 'Doctor', 'Tratamientos', 'Total', 'Descuento', 'Estado'];
     const rows = presupuestos.map(p => [
       p.id,
-      p.createdAt?.toISOString().split('T')[0],
+      p.createdAt ? fechaLocal(p.createdAt) : null,
       `${p.paciente?.apellido} ${p.paciente?.nombre}`,
       p.paciente?.dni,
       `Dr. ${p.doctor?.nombre} ${p.doctor?.apellido}`,

@@ -1,3 +1,4 @@
+const { fechaLocal } = require('../utils/fecha');
 const express = require('express');
 const router = express.Router();
 
@@ -33,7 +34,7 @@ router.get('/ultimo-dni', auth, async (req, res) => {
   try {
     const ultimo = await Paciente.max('id') || 0;
 
-    const anio = new Date().getFullYear();
+    const anio = Number(fechaLocal().slice(0, 4));
     const siguiente = ultimo + 1;
 
     const dni = `PAC-${anio}-${String(siguiente).padStart(6, '0')}`;
@@ -157,7 +158,7 @@ router.post('/', auth, registrarActividad('crear', 'paciente'), async (req, res)
       lock: t.LOCK.UPDATE
     });
 
-    const anioActual = new Date().getFullYear();
+    const anioActual = Number(fechaLocal().slice(0, 4));
 
     // 🔴 si no existe lo crea
     if (!contador) {

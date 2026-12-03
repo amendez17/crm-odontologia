@@ -1,3 +1,4 @@
+const { fechaLocal } = require('../utils/fecha');
 const express = require('express');
 const crypto = require('crypto');
 const multer = require('multer');
@@ -126,7 +127,7 @@ const crearRegistroInmutable = async ({ body, usuario, origen = null }) => {
     doctor_id: usuario.id,
     doctor_nombre: `${usuario.nombre} ${usuario.apellido}`.trim(),
     doctor_cedula: usuario.cedula || null,
-    fecha: fechaHora.toISOString().slice(0, 10),
+    fecha: fechaLocal(fechaHora),
     fecha_hora: fechaHora,
     es_adenda: Boolean(origen),
     historia_origen_id: origen?.id || null,

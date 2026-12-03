@@ -1,3 +1,4 @@
+const { fechaLocal } = require('../utils/fecha');
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
 
@@ -22,7 +23,7 @@ const HistoriaClinica = sequelize.define('HistoriaClinica', {
   fecha: {
     type: DataTypes.DATEONLY,
     allowNull: false,
-    defaultValue: DataTypes.NOW
+    defaultValue: () => fechaLocal()
   },
   fecha_hora: {
     type: DataTypes.DATE,

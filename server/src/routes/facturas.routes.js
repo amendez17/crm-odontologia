@@ -1,3 +1,4 @@
+const { inicioDia, finDia, instanteLocal } = require('../utils/fecha');
 const express = require('express');
 const multer = require('multer');
 const { almacenamientoConfigurado, subirPrivado, urlPrivadaTemporal, eliminarPrivado } = require('../services/storage');
@@ -70,8 +71,8 @@ router.get('/', auth, esFacturacion, registrarActividad('consultar', 'factura'),
     if (['timbrada', 'cancelada'].includes(estado)) where.estado = estado;
     if (desde || hasta) {
       where.fecha_timbrado = {};
-      if (desde) where.fecha_timbrado[Op.gte] = new Date(`${desde}T00:00:00`);
-      if (hasta) where.fecha_timbrado[Op.lte] = new Date(`${hasta}T23:59:59`);
+      if (desde) where.fecha_timbrado[Op.gte] = inicioDia(desde);
+      if (hasta) where.fecha_timbrado[Op.lte] = finDia(hasta);
     }
     if (buscar?.trim()) {
       const termino = `%${buscar.trim()}%`;
@@ -100,8 +101,8 @@ router.get('/', auth, esFacturacion, registrarActividad('consultar', 'factura'),
       order: [['fecha_factura', 'DESC'], ['id', 'DESC']]
     });
 
-    const inicio = desde ? new Date(`${desde}T00:00:00`) : null;
-    const fin = hasta ? new Date(`${hasta}T23:59:59`) : null;
+    const inicio = desde ? inicioDia(desde) : null;
+    const fin = hasta ? finDia(hasta) : null;
     const busqueda = String(buscar || '').trim().toLowerCase();
     const historicas = pagosHistoricos
       .filter(pago => !pagosConRegistro.has(Number(pago.id)))
@@ -180,7 +181,7 @@ router.post('/pago/:pagoId', auth, esFacturacion, upload.fields([
     const rfc = String(req.body.rfc_receptor || '').replace(/[^A-Za-z0-9&Ñ]/g, '').toUpperCase();
     const razonSocial = String(req.body.razon_social || '').trim();
     const total = Number(req.body.total);
-    const fechaTimbrado = new Date(req.body.fecha_timbrado);
+    const fechaTimbrado = instanteLocal(req.body.fecha_timbrado);
     if (!/^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/.test(uuid)) {
       return res.status(400).json({ error: 'El UUID fiscal no tiene un formato válido.' });
     }

@@ -1,3 +1,4 @@
+import { fechaCorta } from '../utils/fecha';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
@@ -7,7 +8,7 @@ import {
 } from 'react-icons/fi';
 
 const moneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 2 });
-const fecha = valor => valor ? new Date(`${valor}T12:00:00`).toLocaleDateString('es-MX', { day: '2-digit', month: 'short' }) : '';
+const fecha = fechaCorta;
 
 const coloresSegmento = {
   frecuentes: '#10b981',

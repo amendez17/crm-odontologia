@@ -1,3 +1,4 @@
+const { fechaLocal } = require('../utils/fecha');
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
 
@@ -26,7 +27,7 @@ const Pago = sequelize.define('Pago', {
   fecha: {
     type: DataTypes.DATEONLY,
     allowNull: false,
-    defaultValue: DataTypes.NOW
+    defaultValue: () => fechaLocal()
   },
   numero_recibo: {
     type: DataTypes.STRING(50),

@@ -6,13 +6,16 @@ const { registrarActividad } = require('../middleware/logger');
 
 const router = express.Router();
 
-const fechaMazatlan = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mazatlan' }).format(new Date());
+const { fechaLocal: fechaMazatlan } = require('../utils/fecha');
 
 router.get('/', auth, async (_req, res) => {
   try {
     const hoy = fechaMazatlan();
     const limite = new Date(`${hoy}T12:00:00Z`);
+    const dia = limite.getUTCDate();
+    limite.setUTCDate(1);
     limite.setUTCMonth(limite.getUTCMonth() - 4);
+    limite.setUTCDate(Math.min(dia, new Date(Date.UTC(limite.getUTCFullYear(), limite.getUTCMonth()+1, 0)).getUTCDate()));
     const fechaLimite = limite.toISOString().slice(0, 10);
 
     const [facturas, limpiezas] = await Promise.all([

@@ -1,3 +1,4 @@
+import { formatearFechaHora } from '../utils/fecha';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -5,7 +6,7 @@ import { FiArrowLeft, FiCalendar, FiCheckSquare, FiDollarSign, FiEdit3, FiExtern
 import api from '../api/axios';
 
 const moneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
-const fechaHora = valor => valor ? new Date(valor).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+const fechaHora = valor => formatearFechaHora(valor) || '—';
 
 export default function FichaPacienteCRM() {
   const { id } = useParams();

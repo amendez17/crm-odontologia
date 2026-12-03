@@ -8,36 +8,22 @@ const { auth, esCRM } = require('../middleware/auth');
 
 const router = express.Router();
 
-const fechaLocal = (date = new Date()) => new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/Mazatlan'
-}).format(date);
-
-const sumarDias = (date, dias) => {
-  const copia = new Date(date);
-  copia.setDate(copia.getDate() + dias);
-  return copia;
-};
-
-const diasDesde = (fecha) => {
-  if (!fecha) return null;
-  const hoy = new Date(`${fechaLocal()}T12:00:00`);
-  const anterior = new Date(`${fecha}T12:00:00`);
-  return Math.max(0, Math.floor((hoy - anterior) / 86400000));
-};
+const { fechaLocal, sumarDias, diasDesde: diasCalendario } = require('../utils/fecha');
+const diasDesde = fecha => fecha ? diasCalendario(fecha) : null;
 
 const proximoCumpleanios = (fechaNacimiento) => {
   if (!fechaNacimiento) return null;
-  const hoy = new Date(`${fechaLocal()}T12:00:00`);
-  const nacimiento = new Date(`${fechaNacimiento}T12:00:00`);
-  let proximo = new Date(hoy.getFullYear(), nacimiento.getMonth(), nacimiento.getDate(), 12);
-  if (proximo < hoy) proximo = new Date(hoy.getFullYear() + 1, nacimiento.getMonth(), nacimiento.getDate(), 12);
+  const hoy = new Date(`${fechaLocal()}T12:00:00Z`);
+  const nacimiento = new Date(`${fechaNacimiento}T12:00:00Z`);
+  let proximo = new Date(Date.UTC(hoy.getUTCFullYear(), nacimiento.getUTCMonth(), nacimiento.getUTCDate(), 12));
+  if (proximo < hoy) proximo = new Date(Date.UTC(hoy.getUTCFullYear() + 1, nacimiento.getUTCMonth(), nacimiento.getUTCDate(), 12));
   return { fecha: fechaLocal(proximo), dias: Math.ceil((proximo - hoy) / 86400000) };
 };
 
 router.get('/resumen', auth, esCRM, async (_req, res) => {
   try {
     const hoy = fechaLocal();
-    const hasta = fechaLocal(sumarDias(new Date(), 30));
+    const hasta = sumarDias(hoy, 30);
 
     const [pacientes, visitas, pagos, futuras, agenda, pipeline] = await Promise.all([
       Paciente.findAll({
@@ -170,17 +156,17 @@ router.get('/resumen', auth, esCRM, async (_req, res) => {
       .map(p => ({ id: p.id, nombre: p.nombre, apellido: p.apellido, fecha: p.proximo.fecha, dias: p.proximo.dias }));
 
     const mesesCortos = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-    const ahora = new Date();
+    const ahora = new Date(fechaLocal()+'T12:00:00Z');
     const nuevosPorMes = Array.from({ length: 6 }, (_, indice) => {
-      const fechaMes = new Date(ahora.getFullYear(), ahora.getMonth() - (5 - indice), 1);
-      const anio = fechaMes.getFullYear();
-      const mes = fechaMes.getMonth();
+      const fechaMes = new Date(Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth() - (5 - indice), 1));
+      const anio = fechaMes.getUTCFullYear();
+      const mes = fechaMes.getUTCMonth();
       return {
         clave: `${anio}-${String(mes + 1).padStart(2, '0')}`,
         etiqueta: mesesCortos[mes],
         cantidad: pacientes.filter(paciente => {
-          const alta = new Date(paciente.createdAt);
-          return alta.getFullYear() === anio && alta.getMonth() === mes;
+          const alta = new Date(fechaLocal(paciente.createdAt)+'T12:00:00Z');
+          return alta.getUTCFullYear() === anio && alta.getUTCMonth() === mes;
         }).length
       };
     });

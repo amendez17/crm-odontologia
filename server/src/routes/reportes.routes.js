@@ -4,6 +4,7 @@ const { auth, esAdmin } = require('../middleware/auth');
 const { Op, fn, col, literal } = require('sequelize');
 const sequelize = require('../config/database');
 const { centavos, totalNetoCentavos, pagadoCentavos, saldoCentavos } = require('../utils/saldoPresupuesto');
+const { inicioMes } = require('../utils/fecha');
 const router = express.Router();
 
 // GET /api/reportes/ingresos - Ingresos por período
@@ -16,8 +17,7 @@ router.get('/ingresos', auth, async (req, res) => {
       where.fecha = { [Op.between]: [desde, hasta] };
     } else {
       // Último mes por defecto
-      const hoy = new Date();
-      const inicio = new Date(hoy.getFullYear(), hoy.getMonth(), 1).toISOString().split('T')[0];
+      const inicio = inicioMes();
       where.fecha = { [Op.gte]: inicio };
     }
 
@@ -71,8 +71,7 @@ router.get('/citas', auth, async (req, res) => {
     if (desde && hasta) {
       where.fecha = { [Op.between]: [desde, hasta] };
     } else {
-      const hoy = new Date();
-      const inicio = new Date(hoy.getFullYear(), hoy.getMonth(), 1).toISOString().split('T')[0];
+      const inicio = inicioMes();
       where.fecha = { [Op.gte]: inicio };
     }
 

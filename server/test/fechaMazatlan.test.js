@@ -1,0 +1,10 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {fechaLocal, inicioMes, sumarDias, instanteLocal, inicioDia, finDia, diasDesde}=require('../src/utils/fecha');
+test('medianoche Mazatlán',()=>{assert.equal(fechaLocal('2026-12-04T06:59:59Z'),'2026-12-03');assert.equal(fechaLocal('2026-12-04T07:00:00Z'),'2026-12-04');});
+test('cambio de mes y año',()=>{assert.equal(inicioMes('2027-01-01T06:59:59Z'),'2026-12-01');assert.equal(inicioMes('2027-01-01T07:00:00Z'),'2027-01-01');});
+test('fecha calendario no cambia',()=>{assert.equal(fechaLocal('2026-12-03'),'2026-12-03');assert.equal(sumarDias('2026-12-31',1),'2027-01-01');assert.equal(sumarDias('2028-02-28',1),'2028-02-29');});
+test('hora local y hora ISO',()=>{assert.equal(instanteLocal('2026-12-03T20:30').toISOString(),'2026-12-04T03:30:00.000Z');assert.equal(instanteLocal('2026-12-03T20:30:01.123').toISOString(),'2026-12-04T03:30:01.123Z');assert.equal(instanteLocal('2026-12-03T20:30:00-07:00').toISOString(),'2026-12-04T03:30:00.000Z');});
+test('filtros incluyen día local completo',()=>{assert.equal(inicioDia('2026-12-03').toISOString(),'2026-12-03T07:00:00.000Z');assert.equal(finDia('2026-12-03').toISOString(),'2026-12-04T06:59:59.999Z');});
+test('días calendario',()=>{assert.equal(diasDesde('2026-12-03','2026-12-04T06:59:59Z'),0);assert.equal(diasDesde('2026-12-03','2026-12-04T07:00:00Z'),1);});
+test('frontend independiente de la zona del dispositivo',async()=>{const f=await import('../../client/src/utils/fecha.js');assert.equal(f.fechaHoy('2026-12-04T06:59:59Z'),'2026-12-03');assert.equal(f.fechaHoy('2026-12-03'),'2026-12-03');assert.equal(f.formatearFecha('2026-12-03'),'03/12/2026');assert.equal(f.fechaHoraLocal('2026-12-04T03:30:00Z'),'2026-12-03T20:30');assert.equal(f.minutosLocal('2026-12-04T03:30:00Z'),1230);assert.equal(f.sumarDias('2026-12-31',1),'2027-01-01');});

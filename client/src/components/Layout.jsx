@@ -1,3 +1,4 @@
+import { fechaHoy, sumarDias, formatearFecha } from '../utils/fecha';
 import { useState, useEffect } from 'react';
 import { Outlet, NavLink, useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -61,11 +62,8 @@ export default function Layout() {
 
   const cargarNotificaciones = async () => {
     try {
-      const hoy = new Date();
-      const manana = new Date(hoy);
-      manana.setDate(hoy.getDate() + 1);
-      const hoyStr = hoy.toISOString().split('T')[0];
-      const mananaStr = manana.toISOString().split('T')[0];
+      const hoyStr = fechaHoy();
+    const mananaStr = sumarDias(hoyStr, 1);
       const [citasRespuesta, alertasRespuesta] = await Promise.all([
         api.get('/citas', { params: { desde: hoyStr, hasta: mananaStr } }),
         api.get('/notificaciones')
@@ -362,14 +360,14 @@ export default function Layout() {
                     ) : (
                       notificaciones.map(notificacion => {
                         if (notificacion.tipo_notificacion === 'factura') return <div key={notificacion.clave} className="border-b border-surface-100 bg-amber-50/50 px-4 py-3">
-                          <div className="flex items-start justify-between gap-2"><div><span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">FACTURA PENDIENTE</span><p className="mt-1 text-sm font-semibold text-gray-900">{notificacion.paciente?.nombre} {notificacion.paciente?.apellido}</p><p className="text-xs text-surface-500">Pago de ${Number(notificacion.monto).toLocaleString()} · {new Date(`${notificacion.fecha}T12:00:00`).toLocaleDateString('es-MX')}</p></div><FiFileText className="mt-1 text-amber-600" /></div>
+                          <div className="flex items-start justify-between gap-2"><div><span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">FACTURA PENDIENTE</span><p className="mt-1 text-sm font-semibold text-gray-900">{notificacion.paciente?.nombre} {notificacion.paciente?.apellido}</p><p className="text-xs text-surface-500">Pago de ${Number(notificacion.monto).toLocaleString()} · {formatearFecha(notificacion.fecha)}</p></div><FiFileText className="mt-1 text-amber-600" /></div>
                           <div className="mt-2 flex gap-2"><Link to={`/pacientes/${notificacion.paciente_id}`} onClick={() => setShowNotif(false)} className="text-xs font-semibold text-primary-700">Ver paciente</Link><Link to={`/facturas?pago=${notificacion.id}`} onClick={() => setShowNotif(false)} className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-green-700"><FiFileText /> Registrar factura</Link></div>
                         </div>;
                         if (notificacion.tipo_notificacion === 'limpieza') return <div key={notificacion.clave} className="border-b border-surface-100 bg-blue-50/50 px-4 py-3">
-                          <div className="flex items-start justify-between gap-2"><div><span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700">LIMPIEZA · 4 MESES</span><p className="mt-1 text-sm font-semibold text-gray-900">{notificacion.nombre} {notificacion.apellido}</p><p className="text-xs text-surface-500">Última visita: {new Date(`${notificacion.ultima_visita}T12:00:00`).toLocaleDateString('es-MX')}</p></div><FiPhone className="mt-1 text-blue-600" /></div>
+                          <div className="flex items-start justify-between gap-2"><div><span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700">LIMPIEZA · 4 MESES</span><p className="mt-1 text-sm font-semibold text-gray-900">{notificacion.nombre} {notificacion.apellido}</p><p className="text-xs text-surface-500">Última visita: {formatearFecha(notificacion.ultima_visita)}</p></div><FiPhone className="mt-1 text-blue-600" /></div>
                           <div className="mt-2 flex gap-3"><Link to={`/pacientes/${notificacion.id}`} onClick={() => setShowNotif(false)} className="text-xs font-semibold text-primary-700">Ver paciente</Link>{notificacion.telefono && <a href={enlaceWhatsAppLimpieza(notificacion)} target="_blank" rel="noreferrer" className="text-xs font-semibold text-green-700">Enviar WhatsApp</a>}</div>
                         </div>;
-                        const hoyStr = new Date().toISOString().split('T')[0];
+                        const hoyStr = fechaHoy();
                         const esHoy = notificacion.fecha === hoyStr;
                         return (
                           <div key={notificacion.clave} className="px-4 py-3 border-b border-surface-100 hover:bg-surface-50 transition-colors">

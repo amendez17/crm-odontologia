@@ -1,3 +1,4 @@
+import { formatearFechaHora } from '../utils/fecha';
 import { useState, useEffect } from 'react';
 import api from '../api/axios';
 import { FiActivity, FiFilter } from 'react-icons/fi';
@@ -123,7 +124,7 @@ export default function Actividad() {
               {logs.map(log => (
                 <tr key={log.id}>
                   <td className="text-surface-500 whitespace-nowrap">
-                    {new Date(log.createdAt).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                    {formatearFechaHora(log.createdAt)}
                   </td>
                   <td>
                     {log.usuario ? (

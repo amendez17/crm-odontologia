@@ -1,3 +1,4 @@
+import { fechaHoraLocal, formatearFecha, formatearFechaHora } from '../utils/fecha';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -6,18 +7,13 @@ import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import Modal from '../components/Modal';
 
-const fechaHoraLocal = () => {
-  const ahora = new Date();
-  ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
-  return ahora.toISOString().slice(0, 16);
-};
 
 const formInicial = pago => ({
   uuid_fiscal: '', serie: '', folio: '', rfc_receptor: '', razon_social: '',
   fecha_timbrado: fechaHoraLocal(), total: pago ? String(pago.monto) : '', notas: '', xml: null, pdf: null
 });
 
-const fechaMx = valor => valor ? new Date(valor).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+const fechaMx = valor => formatearFechaHora(valor) || '-';
 const dinero = valor => Number(valor || 0).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
 
 export default function Facturas() {
@@ -127,7 +123,7 @@ export default function Facturas() {
             <div key={pago.id} className="card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="font-semibold text-primary-900">{pago.paciente?.nombre} {pago.paciente?.apellido}</p>
-                <p className="text-sm text-surface-500">Pago del {new Date(`${pago.fecha}T12:00:00`).toLocaleDateString('es-MX')} · {dinero(pago.monto)}</p>
+                <p className="text-sm text-surface-500">Pago del {formatearFecha(pago.fecha)} · {dinero(pago.monto)}</p>
                 <p className="text-xs text-surface-400">Recibo: {pago.numero_recibo || 'Sin número'}</p>
               </div>
               <button onClick={() => abrirRegistro(pago)} className="btn-primary inline-flex items-center justify-center gap-2"><FiFileText /> Registrar timbrado</button>
