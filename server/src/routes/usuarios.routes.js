@@ -1,8 +1,10 @@
 const express = require('express');
-const { Usuario } = require('../models');
+const { sequelize, Usuario, RecuperacionPassword } = require('../models');
 const { auth, esAdmin } = require('../middleware/auth');
 const { validarPasswordSegura } = require('../utils/passwordPolicy');
 const router = express.Router();
+const CAMPOS = ['nombre', 'apellido', 'email', 'rol', 'especialidad', 'telefono', 'cedula', 'activo'];
+const datosPermitidos = body => Object.fromEntries(CAMPOS.filter(c => Object.prototype.hasOwnProperty.call(body || {}, c)).map(c => [c, body[c]]));
 
 // GET /api/usuarios
 router.get('/', auth, esAdmin, async (req, res) => {
@@ -52,7 +54,7 @@ router.post('/', auth, esAdmin, async (req, res) => {
   try {
     const errorPassword = validarPasswordSegura(req.body.password);
     if (errorPassword) return res.status(400).json({ error: errorPassword });
-    const usuario = await Usuario.create(req.body);
+    const usuario = await Usuario.create({ ...datosPermitidos(req.body), password: req.body.password });
     const { password, ...data } = usuario.toJSON();
     res.status(201).json(data);
   } catch (error) {
@@ -63,12 +65,25 @@ router.post('/', auth, esAdmin, async (req, res) => {
 // PUT /api/usuarios/:id
 router.put('/:id', auth, esAdmin, async (req, res) => {
   try {
-    const usuario = await Usuario.findByPk(req.params.id);
-    if (!usuario) return res.status(404).json({ error: 'Usuario no encontrado.' });
-
-    const { password, ...updateData } = req.body;
-    await usuario.update(updateData);
-    const { password: _, ...data } = usuario.toJSON();
+    const { password } = req.body || {};
+    if (password !== undefined && password !== '') {
+      const errorPassword = validarPasswordSegura(password);
+      if (errorPassword) return res.status(400).json({ error: errorPassword });
+    }
+    const data = await sequelize.transaction(async transaction => {
+      const usuario = await Usuario.findByPk(req.params.id, { transaction, lock: transaction.LOCK.UPDATE });
+      if (!usuario) return null;
+      usuario.set(datosPermitidos(req.body));
+      if (password) usuario.password = password;
+      if (['email', 'rol', 'activo', 'password'].some(c => usuario.changed(c))) {
+        usuario.token_version += 1;
+        await RecuperacionPassword.destroy({ where: { usuario_id: usuario.id }, transaction });
+      }
+      await usuario.save({ transaction });
+      const { password: _, ...resultado } = usuario.toJSON();
+      return resultado;
+    });
+    if (!data) return res.status(404).json({ error: 'Usuario no encontrado.' });
     res.json(data);
   } catch (error) {
     res.status(400).json({ error: error.message });
@@ -78,9 +93,16 @@ router.put('/:id', auth, esAdmin, async (req, res) => {
 // DELETE /api/usuarios/:id (soft delete)
 router.delete('/:id', auth, esAdmin, async (req, res) => {
   try {
-    const usuario = await Usuario.findByPk(req.params.id);
-    if (!usuario) return res.status(404).json({ error: 'Usuario no encontrado.' });
-    await usuario.update({ activo: false });
+    const encontrado = await sequelize.transaction(async transaction => {
+      const usuario = await Usuario.findByPk(req.params.id, { transaction, lock: transaction.LOCK.UPDATE });
+      if (!usuario) return false;
+      usuario.activo = false;
+      usuario.token_version += 1;
+      await usuario.save({ transaction });
+      await RecuperacionPassword.destroy({ where: { usuario_id: usuario.id }, transaction });
+      return true;
+    });
+    if (!encontrado) return res.status(404).json({ error: 'Usuario no encontrado.' });
     res.json({ message: 'Usuario desactivado.' });
   } catch (error) {
     res.status(500).json({ error: error.message });
