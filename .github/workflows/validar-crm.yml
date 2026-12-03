@@ -1,7 +1,7 @@
 name: Validar CRM
 on:
   push:
-    branches: [fix/crm-acceso-roles]
+    branches: [fix/crm-acceso-roles, feature/inventario-catalogo]
   pull_request:
     branches: [main]
 permissions:
@@ -18,8 +18,9 @@ jobs:
         with:
           node-version: '24.14.1'
       - run: npm ci
-      - run: node --test test/crmRoles.test.js test/socketSeguro.test.js
+      - run: node --test test/crmRoles.test.js test/socketSeguro.test.js test/inventarioCatalogo.test.js
       - run: node --check src/middleware/auth.js && node --check src/routes/crm.routes.js && node --check src/routes/crm-operaciones.routes.js
+      - run: node --check src/routes/inventario.routes.js && node --check src/models/InventarioInsumo.js && node --check src/models/InventarioProveedor.js && node --check src/models/index.js && node --check src/index.js
       - run: npm audit --omit=dev
   frontend:
     runs-on: ubuntu-latest
