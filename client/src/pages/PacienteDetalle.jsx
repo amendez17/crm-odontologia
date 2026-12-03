@@ -6,7 +6,7 @@ import Periodontograma from '../components/Periodontograma';
 import Modal from '../components/Modal';
 import toast from 'react-hot-toast';
 import { FiArrowLeft, FiPlus, FiPrinter, FiCalendar, FiMapPin, FiPhone, FiAlertTriangle, FiAward,FiEdit2, FiTrash2, FiFileText, FiUser, FiClock, FiUploadCloud, FiImage, FiExternalLink } from 'react-icons/fi';
-import { fechaHoy } from '../utils/fecha';
+import { fechaHoy, formatearFecha, formatearFechaHora } from '../utils/fecha';
 import { optimizarImagenes } from '../utils/optimizarImagen';
 import { suscribirActualizaciones } from '../socket';
 import { useAuth } from '../context/AuthContext';
@@ -76,7 +76,7 @@ export default function PacienteDetalle() {
   const [modalEntregaExpediente, setModalEntregaExpediente] = useState(false);
   const [formEntregaExpediente, setFormEntregaExpediente] = useState(entregaVacia);
   const [formPago, setFormPago] = useState({ monto: '', metodo_pago: 'efectivo',fecha: fechaHoy(), presupuesto_id: '', numero_recibo: '', notas: '', requiere_factura: false });
-  const [formCita, setFormCita] = useState({ doctor_id: '', fecha: new Date().toISOString().split('T')[0], hora_inicio: '', hora_fin: '', motivo: '' });
+  const [formCita, setFormCita] = useState({ doctor_id: '', fecha: fechaHoy(), hora_inicio: '', hora_fin: '', motivo: '' });
   const [consentimientos, setConsentimientos] = useState([]);
   const [plantillas, setPlantillas] = useState([]);
   const [modalConsentimiento, setModalConsentimiento] = useState(false);
@@ -295,7 +295,7 @@ useEffect(() => {
         habitos_orales: respuesta('habitos', 'detalle_habitos'),
         interrogatorio_sistemas: respuesta('sistemas', 'detalle_sistemas')
       } : {};
-      const { data: nuevaHistoria } = await api.post('/historia', { ...formHistoria, ...antecedentes, paciente_id: parseInt(id), fecha: new Date().toISOString().split('T')[0] });
+      const { data: nuevaHistoria } = await api.post('/historia', { ...formHistoria, ...antecedentes, paciente_id: parseInt(id), fecha: fechaHoy() });
       if (archivosHistoria.length) await subirAdjuntos(nuevaHistoria.id, archivosHistoria, false);
       toast.success(archivosHistoria.length ? 'Registro y archivos añadidos' : 'Registro añadido');
       setModalHistoria(false);
@@ -485,7 +485,7 @@ body{ font-family: 'Segoe UI', Arial, sans-serif; margin:0; padding:5px 10px 10p
   <div class="content">${c.contenido || 'Sin contenido'} </div>
 
   ${c.firmado  ? `<div class="estado">
-          ✔ ACEPTADO Y FIRMADO el ${new Date(c.fecha_firma).toLocaleString('es-MX')}<br>
+          ✔ ACEPTADO Y FIRMADO el ${formatearFechaHora(c.fecha_firma)}<br>
           Firmante: ${c.firmante_nombre || 'No registrado'} · Carácter: ${(c.firmante_caracter || '').replace('_', ' ')}
         </div>` : '' }
 
@@ -531,7 +531,7 @@ win.onload = () => {
     <td>${nombresEstado[registro.estado] || registro.estado}</td>
     <td>${registro.observacion || '—'}</td>
     <td>${registro.doctor_nombre || [registro.doctor?.nombre, registro.doctor?.apellido].filter(Boolean).join(' ') || 'No especificado'}${registro.doctor_cedula ? `<br>Cédula: ${registro.doctor_cedula}` : ''}</td>
-    <td>${new Date(registro.fecha_hora || registro.createdAt || registro.fecha).toLocaleString('es-MX')}<br>${registro.integridad_valida === true ? 'Integridad verificada' : registro.integridad_valida === false ? 'Revisar integridad' : 'Registro legado'}</td>
+    <td>${formatearFechaHora(registro.fecha_hora || registro.createdAt || registro.fecha)}<br>${registro.integridad_valida === true ? 'Integridad verificada' : registro.integridad_valida === false ? 'Revisar integridad' : 'Registro legado'}</td>
   </tr>`).join('');
   win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Odontograma - ${paciente.nombre} ${paciente.apellido}</title><style>
     @page{size:Letter;margin:12mm} body{font-family:Arial,sans-serif;color:#263248;font-size:11px;margin:0}.header{text-align:center;border-bottom:2px solid #c8a24a;padding-bottom:10px}.logo{width:65px}.header h1{font-size:18px;color:#b58b23;margin:2px}.header p{margin:2px}.paciente{margin:14px 0;padding:10px;background:#fffaf0;border-left:4px solid #c8a24a;display:flex;justify-content:space-between;gap:10px}.resumen{margin:10px 0;color:#475569}table{width:100%;border-collapse:collapse}th,td{padding:7px;border:1px solid #e5e7eb;text-align:left;vertical-align:top}th{background:#f8f4e8;color:#72591d}.firma{margin-top:45px;display:flex;justify-content:flex-end}.firma div{width:260px;text-align:center;border-top:1px solid #64748b;padding-top:5px}.footer{margin-top:20px;border-top:1px solid #ddd;padding-top:7px;text-align:center;color:#64748b;font-size:9px}
@@ -541,7 +541,7 @@ win.onload = () => {
     <p class="resumen"><b>Estado actual:</b> ${actuales.length} hallazgos registrados. El historial electrónico conserva ${odontograma.length} movimientos.</p>
     <table><thead><tr><th>Pieza</th><th>Dentición</th><th>Cara</th><th>Tipo</th><th>Estado</th><th>Observación</th><th>Odontólogo</th><th>Fecha y hora</th></tr></thead><tbody>${filas || '<tr><td colspan="8" style="text-align:center">Sin registros odontológicos</td></tr>'}</tbody></table>
     <div class="firma"><div>Nombre, firma y cédula del odontólogo</div></div>
-    <div class="footer">Documento generado desde el expediente clínico · ${new Date().toLocaleString('es-MX')}</div>
+    <div class="footer">Documento generado desde el expediente clínico · ${formatearFechaHora(new Date())}</div>
   </body></html>`);
   win.document.close();
   win.onload = () => { win.focus(); win.print(); };
@@ -552,7 +552,7 @@ win.onload = () => {
   if (!win) return toast.error('Permite las ventanas emergentes para exportar');
   win.document.write('<p style="font-family:Arial;padding:30px">Preparando expediente clínico completo…</p>');
   const esc = valor => String(valor ?? '').replace(/[&<>'"]/g, caracter => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[caracter]));
-  const fecha = valor => valor ? new Date(valor).toLocaleString('es-MX') : '—';
+  const fecha = valor => valor ? formatearFechaHora(valor) : '—';
   let fechaGeneracion = new Date();
   let folioExportacion = 'Exportación sin folio de auditoría';
   const responsable = [usuario?.nombre, usuario?.apellido].filter(Boolean).join(' ') || 'Usuario autenticado';
@@ -610,7 +610,7 @@ win.onload = () => {
     return `
     <div class="registro">
       <div class="registro-header">
-        ${h.fecha_hora ? new Date(h.fecha_hora).toLocaleString('es-MX') : h.fecha} - Dr. ${h.doctor_nombre || `${h.doctor?.nombre || ''} ${h.doctor?.apellido || ''}`}
+        ${h.fecha_hora ? formatearFechaHora(h.fecha_hora) : h.fecha} - Dr. ${h.doctor_nombre || `${h.doctor?.nombre || ''} ${h.doctor?.apellido || ''}`}
         ${h.doctor_cedula || h.doctor?.cedula ? ` · Cédula: ${h.doctor_cedula || h.doctor.cedula}` : ''}
         ${h.es_adenda ? ' · ADENDA' : ''}
         ${h.tipo_nota === 'inicial' ? ' · PRIMERA CONSULTA' : h.tipo_nota === 'subsecuente' ? ' · SUBSECUENTE' : ''}
@@ -647,7 +647,7 @@ win.onload = () => {
           ${imagenes.map(archivo => `
             <figure>
               <img src="${archivo.url}" alt="${archivo.nombre_original || 'Fotografía clínica'}" />
-              <figcaption>${archivo.nombre_original || 'Fotografía clínica'}${(archivo.interpretaciones || []).map((interpretacion, indice) => `<br><strong>Interpretación ${indice + 1}:</strong> ${interpretacion.texto}<br>${interpretacion.usuario_nombre || ''}${interpretacion.fecha ? ` · ${new Date(interpretacion.fecha).toLocaleString('es-MX')}` : ''}`).join('')}</figcaption>
+              <figcaption>${archivo.nombre_original || 'Fotografía clínica'}${(archivo.interpretaciones || []).map((interpretacion, indice) => `<br><strong>Interpretación ${indice + 1}:</strong> ${interpretacion.texto}<br>${interpretacion.usuario_nombre || ''}${interpretacion.fecha ? ` · ${formatearFechaHora(interpretacion.fecha)}` : ''}`).join('')}</figcaption>
             </figure>
           `).join('')}
         </div>
@@ -655,7 +655,7 @@ win.onload = () => {
 
       ${pdfs.length ? `
         <div class="pdfs-impresion">
-          <strong>Estudios PDF anexos:</strong>${pdfs.map(archivo => `<div><b>${archivo.nombre_original}</b>${(archivo.interpretaciones || []).length ? archivo.interpretaciones.map((interpretacion, indice) => `<br>Interpretación ${indice + 1}: ${interpretacion.texto}<br>${interpretacion.usuario_nombre || ''}${interpretacion.fecha ? ` · ${new Date(interpretacion.fecha).toLocaleString('es-MX')}` : ''}`).join('') : ' · Sin interpretación registrada'}</div>`).join('')}
+          <strong>Estudios PDF anexos:</strong>${pdfs.map(archivo => `<div><b>${archivo.nombre_original}</b>${(archivo.interpretaciones || []).length ? archivo.interpretaciones.map((interpretacion, indice) => `<br>Interpretación ${indice + 1}: ${interpretacion.texto}<br>${interpretacion.usuario_nombre || ''}${interpretacion.fecha ? ` · ${formatearFechaHora(interpretacion.fecha)}` : ''}`).join('') : ' · Sin interpretación registrada'}</div>`).join('')}
         </div>
       ` : ''}
     </div>
@@ -741,7 +741,7 @@ ${paciente.alergias ? `
   </div>` : ''}${registros || '<p style="text-align:center;color:#999">Sin registros</p>'}
 <div class="footer">
   Total: ${historias.length} registros |
-  Impreso: ${new Date().toLocaleDateString('es-MX')}
+  Impreso: ${formatearFecha(new Date())}
 </div>
 
 </body>
@@ -761,7 +761,7 @@ ${paciente.alergias ? `
       await api.post('/citas', { ...formCita, paciente_id: parseInt(id) });
       toast.success('Cita agendada');
       setModalCita(false);
-      setFormCita({ doctor_id: '', fecha: new Date().toISOString().split('T')[0], hora_inicio: '', hora_fin: '', motivo: '' });
+      setFormCita({ doctor_id: '', fecha: fechaHoy(), hora_inicio: '', hora_fin: '', motivo: '' });
       cargar();
     } catch (err) {
       toast.error(err.response?.data?.error || 'Error al crear cita');
@@ -894,7 +894,7 @@ body{font-family: Arial, sans-serif; margin:0; padding:0; background:#fff;color:
 
   <div class="footer">
     🔰Gracias por su confianza · Clínica Dental Almar<br/>
-    ${new Date().toLocaleDateString('es-MX')}
+    ${formatearFecha()}
   </div>
 
 </div>
@@ -1240,7 +1240,7 @@ body{
       </div>
 
       <div style="font-size:12px;color:#6b7280">
-        Folio: RX-${new Date(r.createdAt).getFullYear()}-${String(r.id).padStart(5, '0')}
+        Folio: RX-${fechaHoy(r.createdAt).slice(0,4)}-${String(r.id).padStart(5, '0')}
       </div>
     </div>
 
@@ -1389,7 +1389,7 @@ window.onload = () => window.print();
 
       {/* Próxima cita reminder */}
       {(() => {
-        const hoy = new Date().toISOString().split('T')[0];
+        const hoy = fechaHoy();
         const proxima = paciente.citas
           ?.filter(c => c.fecha >= hoy && (c.estado === 'programada' || c.estado === 'confirmada'))
           .sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.hora_inicio || '').localeCompare(b.hora_inicio || ''))[0];
@@ -1496,7 +1496,7 @@ window.onload = () => window.print();
             <p className="mt-1 text-xs text-surface-500">Registro de quién solicitó y recibió documentación clínica.</p>
             {entregasExpediente.length === 0 ? <p className="mt-3 text-sm text-surface-400">No hay entregas registradas.</p> : <div className="mt-3 space-y-3">
               {entregasExpediente.map(entrega => <div key={entrega.id} className="rounded-xl border border-surface-200 p-3 text-sm">
-                <div className="flex flex-wrap items-start justify-between gap-2"><p className="font-semibold text-primary-900">{entrega.solicitante_nombre}</p><span className="text-xs text-surface-500">{new Date(entrega.fecha_entrega).toLocaleString('es-MX')}</span></div>
+                <div className="flex flex-wrap items-start justify-between gap-2"><p className="font-semibold text-primary-900">{entrega.solicitante_nombre}</p><span className="text-xs text-surface-500">{formatearFechaHora(entrega.fecha_entrega)}</span></div>
                 <p className="mt-1 text-surface-600">Solicitó como: <span className="font-medium">{entrega.solicitante_caracter.replaceAll('_', ' ')}</span></p>
                 <p className="text-surface-600"><span className="font-medium">Documentos:</span> {(entrega.documentos || []).map(item => documentosEntrega[item] || item).join(', ')}{entrega.documentos_detalle ? ` · ${entrega.documentos_detalle}` : ''}</p>
                 <p className="text-surface-600"><span className="font-medium">Motivo:</span> {entrega.motivo}</p>
@@ -1512,7 +1512,7 @@ window.onload = () => window.print();
               <div className="flex justify-between items-start mb-2">
                 <div>
                   <p className="text-sm text-surface-500 font-medium">
-                    {h.fecha_hora ? new Date(h.fecha_hora).toLocaleString('es-MX') : h.fecha} - Dr. {h.doctor_nombre || `${h.doctor?.nombre || ''} ${h.doctor?.apellido || ''}`}
+                    {h.fecha_hora ? formatearFechaHora(h.fecha_hora) : h.fecha} - Dr. {h.doctor_nombre || `${h.doctor?.nombre || ''} ${h.doctor?.apellido || ''}`}
                   </p>
                   {(h.doctor_cedula || h.doctor?.cedula) && <p className="text-xs text-surface-500">Cédula profesional: {h.doctor_cedula || h.doctor.cedula}</p>}
                 </div>
@@ -1567,7 +1567,7 @@ window.onload = () => window.print();
                       {(archivo.interpretaciones || []).map((interpretacion, indice) => <div key={interpretacion.id || indice} className="border-t border-surface-100 p-2 text-xs">
                         <p className="font-semibold text-primary-900">Interpretación clínica {indice + 1}</p>
                         <p className="mt-1 whitespace-pre-wrap text-surface-700">{interpretacion.texto}</p>
-                        <p className="mt-1 text-[10px] text-surface-500">{interpretacion.usuario_nombre || 'Odontólogo'}{interpretacion.usuario_cedula ? ` · Cédula ${interpretacion.usuario_cedula}` : ''}{interpretacion.fecha ? ` · ${new Date(interpretacion.fecha).toLocaleString('es-MX')}` : ''}</p>
+                        <p className="mt-1 text-[10px] text-surface-500">{interpretacion.usuario_nombre || 'Odontólogo'}{interpretacion.usuario_cedula ? ` · Cédula ${interpretacion.usuario_cedula}` : ''}{interpretacion.fecha ? ` · ${formatearFechaHora(interpretacion.fecha)}` : ''}</p>
                         <p className={`mt-1 text-[10px] ${interpretacion.integridad_valida === true ? 'text-green-700' : interpretacion.integridad_valida === false ? 'text-red-700' : 'text-surface-500'}`}>{interpretacion.integridad_valida === true ? 'Integridad verificada' : interpretacion.integridad_valida === false ? 'Revisar integridad' : 'Registro anterior sin sello'}</p>
                       </div>)}
                       {puedeModificarClinico && <button type="button" onClick={() => { setArchivoInterpretacion(archivo); setInterpretacionClinica(''); }} className="w-full border-t border-surface-100 p-2 text-left text-xs font-medium text-primary-600 hover:bg-primary-50">Agregar otra interpretación</button>}
@@ -1869,7 +1869,7 @@ window.onload = () => window.print();
                 </div>
                 <div className="flex items-center gap-2">
                   {c.firmado ? (
-                    <span className="badge bg-green-100 text-green-700">Firmado {c.fecha_firma ? new Date(c.fecha_firma).toLocaleDateString('es-AR') : ''}</span>
+                    <span className="badge bg-green-100 text-green-700">Firmado {c.fecha_firma ? formatearFecha(c.fecha_firma) : ''}</span>
                   ) : puedeModificarClinico ? (
                     <button onClick={() => { setConsentimientoFirma(c); setFormFirma({ firmante_nombre: `${paciente.nombre || ''} ${paciente.apellido || ''}`.trim(), firmante_caracter: 'paciente', aceptacion_explicita: false }); setModalFirmaConsentimiento(true); }} className="btn-success text-xs px-3 py-1">
                       Firmar
@@ -2164,7 +2164,7 @@ window.onload = () => window.print();
                     </span>
 
                     <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs">
-                      {new Date(r.createdAt).toLocaleDateString('es-MX')}
+                      {formatearFecha(r.createdAt)}
                     </span>
 
                   </div>
