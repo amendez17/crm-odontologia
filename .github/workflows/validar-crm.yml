@@ -1,7 +1,7 @@
 name: Validar CRM
 on:
   push:
-    branches: [fix/crm-acceso-roles, fix/descuentos-cuenta-corriente]
+    branches: [fix/crm-acceso-roles, fix/descuentos-cuenta-corriente, fix/zona-horaria-mazatlan]
   pull_request:
     branches: [main]
 permissions:
@@ -18,9 +18,12 @@ jobs:
         with:
           node-version: '24.14.1'
       - run: npm ci
-      - run: node --test test/crmRoles.test.js test/socketSeguro.test.js test/saldoPresupuesto.test.js
+      - run: node --test test/crmRoles.test.js test/socketSeguro.test.js test/saldoPresupuesto.test.js test/fechaMazatlan.test.js
       - run: node --check src/middleware/auth.js && node --check src/routes/crm.routes.js && node --check src/routes/crm-operaciones.routes.js
       - run: node --check src/routes/reportes.routes.js && node --check src/routes/pagos.routes.js
+      - run: TZ=Asia/Tokyo node --test test/fechaMazatlan.test.js
+      - run: TZ=America/New_York node --test test/fechaMazatlan.test.js
+      - run: find src -name '*.js' -print0 | xargs -0 -n1 node --check
       - run: npm audit --omit=dev
   frontend:
     runs-on: ubuntu-latest
