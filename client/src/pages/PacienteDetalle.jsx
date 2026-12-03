@@ -2378,8 +2378,9 @@ window.onload = () => window.print();
           {/* Resumen */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="stat-card flex-col justify-center text-center">
-              <p className="text-sm text-surface-500">Total Presupuestado</p>
+              <p className="text-sm text-surface-500">Total Presupuestado (neto)</p>
               <p className="text-2xl font-bold text-primary-700">${Number(balance.totalPresupuestado).toLocaleString()}</p>
+              {Number(balance.totalDescuentos || 0) > 0 && <p className="text-xs text-surface-500">Descuentos: −${Number(balance.totalDescuentos).toLocaleString()}</p>}
             </div>
             <div className="stat-card flex-col justify-center text-center">
               <p className="text-sm text-surface-500">Total Pagado</p>
@@ -2419,8 +2420,9 @@ window.onload = () => window.print();
             <div className="space-y-4">
               <h3 className="font-semibold text-primary-900">Detalle por Presupuesto</h3>
               {balance.presupuestos   .filter(p =>     ['aceptado', 'en_curso', 'finalizado'].includes(p.estado)   )   .map(p => {
-                const pendiente = parseFloat(p.total) - p.pagado;
-                const pctPagado = parseFloat(p.total) > 0 ? (p.pagado / parseFloat(p.total)) * 100 : 0;
+                const neto = Number(p.total_neto ?? Math.max(0, Number(p.total) - Number(p.descuento || 0)));
+                const pendiente = Number(p.saldo ?? Math.round((neto - Number(p.pagado)) * 100) / 100);
+                const pctPagado = neto > 0 ? (Number(p.pagado) / neto) * 100 : 100;
                 return (
                   <div key={p.id} className="card">
                     <div className="flex items-center justify-between mb-3">
@@ -2437,7 +2439,7 @@ window.onload = () => window.print();
                       <div className="text-right text-sm">
                         <span className="text-dental-600 font-medium">${Number(p.pagado).toLocaleString()}</span>
                         <span className="text-surface-400"> / </span>
-                        <span className="text-primary-900 font-medium">${Number(p.total).toLocaleString()}</span>
+                        <span className="text-primary-900 font-medium">${neto.toLocaleString()}</span>
                       </div>
                     </div>
                     <div className="w-full bg-surface-200 rounded-full h-2 mb-3">
@@ -2450,6 +2452,7 @@ window.onload = () => window.print();
                         </p>
 
                         )}
+                    {Number(p.descuento || 0) > 0 && <div className="mt-2 text-sm text-surface-600">Subtotal: ${Number(p.total).toLocaleString()} · Descuento: −${Number(p.descuento).toLocaleString()} · Neto: ${neto.toLocaleString()}</div>}
                     {p.detalles?.length > 0 && (
                       <div className="mt-3 space-y-1">
                         {p.detalles.map(d => (
@@ -2500,7 +2503,7 @@ window.onload = () => window.print();
                   <select value={formPago.presupuesto_id} onChange={e => setFormPago({ ...formPago, presupuesto_id: e.target.value })} className="input-field">
                     <option value="">Sin asociar</option>
                    {balance.presupuestos.map(p => { const descuento = parseFloat(p.descuento || 0); const totalPagado = parseFloat(p.pagado || 0);
-                    const restante = parseFloat(p.total || 0) - descuento - totalPagado; const liquidado = restante <= 0;
+                    const restante = Number(p.saldo ?? Math.round((Math.max(0, Number(p.total || 0) - descuento) - totalPagado) * 100) / 100); const liquidado = restante <= 0;
                     return ( <option key={p.id} value={p.id} disabled={liquidado}>
                       #{p.id}
                       {' — '}
