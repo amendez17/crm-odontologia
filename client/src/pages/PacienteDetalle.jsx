@@ -894,7 +894,7 @@ body{font-family: Arial, sans-serif; margin:0; padding:0; background:#fff;color:
 
   <div class="footer">
     🔰Gracias por su confianza · Clínica Dental Almar<br/>
-    ${formatearFecha()}
+    ${formatearFecha(new Date())}
   </div>
 
 </div>
