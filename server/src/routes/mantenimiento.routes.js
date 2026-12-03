@@ -1,3 +1,4 @@
+const { fechaLocal, ZONA } = require('../utils/fecha');
 const express = require('express');
 const router = express.Router();
 const { sequelize, Usuario } = require('../models');
@@ -38,7 +39,7 @@ router.get('/backup', auth, esAdmin, registrarActividad('generar_backup', 'segur
     let sql = `-- ============================================================\n`;
     sql += `-- Copia de seguridad OdontoCRM\n`;
     sql += `-- Base de datos: ${dbName}\n`;
-    sql += `-- Fecha: ${new Date().toLocaleString('es-PE')}\n`;
+    sql += `-- Fecha: ${new Date().toLocaleString('es-MX', { timeZone: ZONA })}\n`;
     sql += `-- ============================================================\n\n`;
     sql += `SET FOREIGN_KEY_CHECKS=0;\n`;
     sql += `SET NAMES utf8mb4;\n\n`;
@@ -75,7 +76,7 @@ router.get('/backup', auth, esAdmin, registrarActividad('generar_backup', 'segur
 
     sql += `SET FOREIGN_KEY_CHECKS=1;\n`;
 
-    const fechaStr = new Date().toISOString().slice(0, 10);
+    const fechaStr = fechaLocal();
     const fileName = `backup_odonto_${fechaStr}.sql`;
 
     res.setHeader('Content-Type', 'application/octet-stream');
