@@ -1,3 +1,4 @@
+const { fechaLocal, instanteLocal, diasDesde: diasCalendario } = require('../utils/fecha');
 const express = require('express');
 const { Op } = require('sequelize');
 const {
@@ -21,11 +22,7 @@ const CATALOGO_SEGMENTOS = {
   prospectos: { clave: 'prospectos', nombre: 'Prospectos', color: '#94a3b8' }
 };
 
-function diasDesde(fecha) {
-  if (!fecha) return null;
-  const valor = new Date(`${String(fecha).slice(0, 10)}T12:00:00`);
-  return Math.max(0, Math.floor((Date.now() - valor.getTime()) / DIAS));
-}
+function diasDesde(fecha) { return fecha ? diasCalendario(fecha) : null; }
 
 function obtenerSegmento({ visitas, dias_sin_visita: dias, valor_historico: valor }) {
   if (!visitas) return CATALOGO_SEGMENTOS.prospectos;
@@ -45,7 +42,7 @@ function calcularSalud({ visitas, dias_sin_visita: dias, valor_historico: valor,
 }
 
 async function construirPacientes360() {
-  const hoy = new Date().toISOString().slice(0, 10);
+  const hoy = fechaLocal();
   const [pacientes, visitas, pagos, futuras, perfiles] = await Promise.all([
     Paciente.findAll({
       where: { activo: true },
@@ -571,13 +568,13 @@ router.get('/tareas', auth, esCRM, async (req, res) => {
       order: [[sequelize.literal('vence IS NULL'), 'ASC'], ['vence', 'ASC'], ['id', 'DESC']]
     });
     const ahora = new Date();
-    const hoy = ahora.toISOString().slice(0, 10);
+    const hoy = fechaLocal(ahora);
     res.json({
       tareas,
       metricas: {
         pendientes: tareas.filter(t => t.estado === 'PENDIENTE').length,
         vencidas: tareas.filter(t => t.estado === 'PENDIENTE' && t.vence && new Date(t.vence) < ahora).length,
-        hoy: tareas.filter(t => t.estado === 'PENDIENTE' && t.vence && String(t.vence).slice(0, 10) === hoy).length,
+        hoy: tareas.filter(t => t.estado === 'PENDIENTE' && t.vence && fechaLocal(t.vence) === hoy).length,
         completadas: tareas.filter(t => t.estado === 'HECHA').length
       }
     });
@@ -597,7 +594,7 @@ router.post('/tareas', auth, esCRM, registrarActividad('crear', 'crm_tarea'), as
       titulo: String(req.body.titulo).trim().slice(0, 160),
       tipo: req.body.tipo || 'SEGUIMIENTO',
       prioridad: req.body.prioridad || 'MEDIA',
-      vence: req.body.vence || null,
+      vence: req.body.vence ? instanteLocal(req.body.vence) : null,
       notas: req.body.notas || null
     });
     res.status(201).json(tarea);
