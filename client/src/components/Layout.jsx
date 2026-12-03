@@ -9,7 +9,7 @@ import {
   FiHome, FiUsers, FiCalendar, FiClipboard, FiFileText, FiDollarSign,
   FiSettings, FiLogOut, FiMenu, FiX, FiBarChart2, FiBell, FiLock,
   FiSliders, FiSearch, FiActivity, FiChevronsLeft, FiChevronsRight, FiShield,
-  FiPhone, FiTarget, FiChevronDown, FiCircle
+  FiPackage, FiPhone, FiTarget, FiChevronDown, FiCircle
 } from 'react-icons/fi';
 
 const navItems = [
@@ -24,6 +24,7 @@ const navItems = [
     { to: '/crm/campanas', label: 'Campañas' }
   ] },
   { to: '/citas', icon: FiCalendar, label: 'Citas', roles: ["administrador", "doctor", "recepcionista"] },
+  { to: '/inventario', icon: FiPackage, label: 'Inventario', roles: ["administrador", "doctor", "recepcionista"] },
   { to: '/tratamientos', icon: FiClipboard, label: 'Tratamientos', roles: ["administrador", "doctor"] },
   { to: '/presupuestos', icon: FiFileText, label: 'Presupuestos', roles: ["administrador", "doctor"] },
   { to: '/pagos', icon: FiDollarSign, label: 'Pagos', roles: ["administrador", "doctor", "recepcionista"] },

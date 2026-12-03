@@ -76,6 +76,7 @@ app.use('/api/odontograma', require('./routes/odontograma.routes'));
 app.use('/api/periodontograma', require('./routes/periodontograma.routes'));
 app.use('/api/pagos', require('./routes/pagos.routes'));
 app.use('/api/historia', require('./routes/historia.routes'));
+app.use('/api/inventario', require('./routes/inventario.routes'));
 app.use('/api/dashboard', require('./routes/dashboard.routes'));
 app.use('/api/crm', require('./routes/crm.routes'));
 app.use('/api/crm', require('./routes/crm-operaciones.routes'));

@@ -16,6 +16,7 @@ import Configuracion from './pages/Configuracion';
 import Actividad from './pages/Actividad';
 import Mantenimiento from './pages/Mantenimiento';
 import Facturas from './pages/Facturas';
+import Inventario from './pages/Inventario';
 import PanelCRM from './pages/PanelCRM';
 import PipelineCRM from './pages/PipelineCRM';
 import TareasCRM from './pages/TareasCRM';
@@ -73,6 +74,7 @@ export default function App() {
           <Route path="pacientes" element={ <PrivateRoute roles={["administrador", "doctor", "recepcionista"]}> <Pacientes /> </PrivateRoute> }/>
           <Route path="pacientes/:id" element={ <PrivateRoute roles={["administrador", "doctor", "recepcionista"]}> <PacienteDetalle /> </PrivateRoute>}/>
           <Route path="citas" element={  <PrivateRoute roles={["administrador", "doctor", "recepcionista"]}>    <Citas />  </PrivateRoute> }/>  
+          <Route path="inventario" element={<PrivateRoute roles={["administrador", "doctor", "recepcionista"]}><Inventario /></PrivateRoute>} />
           <Route path="tratamientos" element={ <PrivateRoute roles={["administrador", "doctor"]}> <Tratamientos /> </PrivateRoute>}/>
           <Route path="presupuestos" element={ <PrivateRoute roles={["administrador", "doctor"]}> <Presupuestos /> </PrivateRoute> }/>
           <Route path="pagos" element={ <PrivateRoute roles={["administrador", "doctor", "recepcionista"]}> <Pagos /></PrivateRoute>}/>

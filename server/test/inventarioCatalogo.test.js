@@ -1,0 +1,9 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {puedeConsultar,puedeGestionar,validarInsumo,validarProveedor,presentarInsumo}=require('../src/utils/inventarioCatalogo');
+const base={codigo:' a1 ',nombre:'Anestesia',categoria:'Anestesia',unidad_compra:'caja',unidad_consumo:'cartucho',factor_conversion:'50',stock_minimo:'20',costo_compra:'857.00',controla_caducidad:true};
+test('roles de inventario',()=>{for(const r of ['administrador','recepcionista','doctor'])assert.equal(puedeConsultar(r),true);assert.equal(puedeConsultar('otro'),false);assert.equal(puedeGestionar('administrador'),true);for(const r of ['doctor','recepcionista',undefined])assert.equal(puedeGestionar(r),false);});
+test('conversión y normalización de insumo',()=>{const x=validarInsumo({...base,id:99,existencia:500});assert.equal(x.codigo,'A1');assert.equal(x.factor_conversion,'50');assert.equal(x.costo_compra,'857.00');assert.equal(x.id,undefined);assert.equal(x.existencia,undefined);});
+test('rechaza cantidades inválidas',()=>{for(const v of [0,-1,'abc','1.00001',Infinity])assert.throws(()=>validarInsumo({...base,factor_conversion:v}));assert.throws(()=>validarInsumo({...base,stock_minimo:-1}));assert.throws(()=>validarInsumo({...base,costo_compra:-1}));});
+test('rechaza datos inválidos',()=>{assert.throws(()=>validarInsumo({...base,nombre:' '}));assert.throws(()=>validarInsumo({...base,proveedor_id:'abc'}));assert.throws(()=>validarInsumo({...base,activo:'false'}));assert.throws(()=>validarProveedor({nombre:'Proveedor',email:'incorrecto'}));});
+test('costos y proveedor ocultos fuera de administración',()=>{const item={nombre:'A',costo_compra:'1',proveedor_id:1,proveedor:{nombre:'P'}};for(const r of ['doctor','recepcionista'])assert.deepEqual(presentarInsumo(item,r),{nombre:'A'});assert.deepEqual(presentarInsumo(item,'administrador'),item);});
