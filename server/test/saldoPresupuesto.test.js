@@ -1,0 +1,10 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { centavos, totalNetoCentavos, pagadoCentavos, saldoCentavos, estadoPago } = require('../src/utils/saldoPresupuesto');
+const presupuesto = { total:'5000.00', descuento:'500.00', pagos:[{monto:'2000.00'}] };
+test('descuento reduce el total y el saldo',()=>{assert.equal(totalNetoCentavos(presupuesto),450000);assert.equal(saldoCentavos(presupuesto),250000);});
+test('liquidación por importe neto',()=>{assert.equal(estadoPago(presupuesto,450000),'finalizado');assert.equal(estadoPago(presupuesto,449999),'en_curso');assert.equal(estadoPago(presupuesto,0),'pendiente');});
+test('eliminar abono reabre presupuesto',()=>{assert.equal(estadoPago(presupuesto,pagadoCentavos(presupuesto.pagos)),'en_curso');});
+test('sin descuento o descuento nulo',()=>{assert.equal(totalNetoCentavos({total:'700',descuento:null}),70000);});
+test('centavos sin errores de suma decimal',()=>{assert.equal(pagadoCentavos([{monto:'0.10'},{monto:'0.20'}]),30);assert.equal(saldoCentavos({total:'0.30',descuento:'0.10',pagos:[{monto:'0.20'}]}),0);});
+test('descuento total y sobrepago histórico',()=>{assert.equal(estadoPago({total:'100',descuento:'100'},0),'finalizado');assert.equal(saldoCentavos({...presupuesto,pagos:[{monto:'5000'}]}),-50000);assert.equal(centavos('0.01'),1);});
