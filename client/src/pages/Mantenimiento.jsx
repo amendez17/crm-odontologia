@@ -1,3 +1,4 @@
+import { fechaHoy } from '../utils/fecha';
 import { useState, useEffect, useRef } from 'react';
 import api from '../api/axios';
 import toast from 'react-hot-toast';
@@ -48,7 +49,7 @@ export default function Mantenimiento() {
       const response = await api.get('/mantenimiento/backup', { responseType: 'blob' });
       const cd = response.headers['content-disposition'] || '';
       const match = cd.match(/filename="?([^"]+)"?/);
-      const fileName = match ? match[1] : `backup_odonto_${new Date().toISOString().slice(0,10)}.sql`;
+      const fileName = match ? match[1] : `backup_odonto_${fechaHoy()}.sql`;
       const url = URL.createObjectURL(new Blob([response.data], { type: 'application/octet-stream' }));
       const a = document.createElement('a');
       a.href = url; a.download = fileName; a.click();
