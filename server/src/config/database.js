@@ -9,6 +9,7 @@ const sequelize = new Sequelize(
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT), 
     dialect: 'mysql',
+    timezone: '+00:00',
     logging: false,
     dialectOptions: {
   charset: 'utf8mb4',
