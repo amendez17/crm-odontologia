@@ -25,7 +25,8 @@ function documento(m){
  if(integrantes.filter(b=>b.es_titular).length!==1||!integrantes.some(b=>b.id===m.titular_id&&b.es_titular))throw Error('Titular inválido.');
  return {version:VERSION,folio:m.folio,plan:m.plan_nombre,precio:Number(m.precio).toFixed(2),capacidad:m.capacidad,meses:m.meses,integrantes,terminos:TERMINOS};
 }
-function hash(v){return createHash('sha256').update(JSON.stringify(v)).digest('hex');}
+function canon(v){if(Array.isArray(v))return v.map(canon);if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])]));return v;}
+function hash(v){return createHash('sha256').update(JSON.stringify(canon(v))).digest('hex');}
 function validarFirma(firma){
  if(!Array.isArray(firma)||firma.length<1||firma.length>100)throw Error('Firma requerida.');
  let total=0,distancia=0;
