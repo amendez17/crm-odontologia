@@ -30,6 +30,9 @@ const CrmPlantillaCampana = require('./CrmPlantillaCampana');
 const MembresiaPlan = require('./MembresiaPlan');
 const Membresia = require('./Membresia');
 const MembresiaBeneficiario = require('./MembresiaBeneficiario');
+const MembresiaContrato = require('./MembresiaContrato');
+MembresiaContrato.belongsTo(Membresia,{foreignKey:'membresia_id',onDelete:'RESTRICT'});
+MembresiaContrato.belongsTo(Usuario,{foreignKey:'usuario_id',onDelete:'RESTRICT'});
 
 Membresia.belongsTo(MembresiaPlan,{foreignKey:'plan_id',as:'plan',onDelete:'RESTRICT'});
 Membresia.belongsTo(Paciente,{foreignKey:'titular_id',as:'titular',onDelete:'RESTRICT'});
@@ -174,7 +177,7 @@ Cita.hasMany(CrmCampanaDestinatario, { foreignKey: 'cita_id', as: 'crmAtribucion
 CrmCampanaDestinatario.belongsTo(Cita, { foreignKey: 'cita_id', as: 'cita' });
 module.exports = {
   sequelize,
-  MembresiaPlan, Membresia, MembresiaBeneficiario,
+  MembresiaPlan, Membresia, MembresiaBeneficiario, MembresiaContrato,
   Usuario,
   Paciente,
   Cita,
