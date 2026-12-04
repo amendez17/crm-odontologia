@@ -1,9 +1,10 @@
 const express=require('express');
 const { Op }=require('sequelize');
-const { sequelize, MembresiaPlan, Membresia, MembresiaBeneficiario, Paciente }=require('../models');
+const { sequelize, MembresiaPlan, Membresia, MembresiaBeneficiario, MembresiaContrato, Paciente }=require('../models');
 const { auth, esCRM, esAdmin }=require('../middleware/auth');
 const { registrarActividad }=require('../middleware/logger');
 const { validarPlan, validarBeneficiarios, folioMembresia }=require('../utils/membresias');
+const {documento,hash,validarFirma}=require('../utils/contratoMembresia');
 const router=express.Router();
 router.use(auth,esCRM);
 const datosPaciente=['id','nombre','apellido','dni'];
@@ -42,5 +43,31 @@ router.put('/:id/cancelar',esAdmin,registrarActividad('cancelar','membresia'),as
  const [n]=await Membresia.update({estado:'cancelada',motivo_cancelacion:motivo,cancelado_por_id:req.usuario.id,cancelado_en:new Date()},{where:{id:req.params.id,estado:'borrador'}});
  if(!n)return res.status(409).json({error:'La membresía no existe o no está en borrador.'});
  res.json({id:Number(req.params.id),estado:'cancelada'});
+}catch(e){fallo(res,e);}});
+function evidencia(c){const fecha=new Date(c.firmado_en).toISOString();return {documento:c.documento,documento_hash:c.documento_hash,firma:c.firma,firmado_en:fecha,usuario_id:c.usuario_id,firma_hash:c.firma_hash,integridad:hash(c.documento)===c.documento_hash&&hash({documento_hash:c.documento_hash,firma:c.firma,firmado_en:fecha,usuario_id:c.usuario_id})===c.firma_hash};}
+router.get('/:id/contrato',async(req,res)=>{try{
+ const m=await Membresia.findByPk(req.params.id,{include:[titular,beneficiarios]});
+ if(!m)return res.status(404).json({error:'Membresía no encontrada.'});
+ const c=await MembresiaContrato.findOne({where:{membresia_id:m.id}});
+ if(c)return res.json({...evidencia(c),firmado:true});
+ if(m.estado!=='borrador')return res.status(409).json({error:'Membresía cancelada.'});
+ const d=documento(m);res.json({documento:d,documento_hash:hash(d),firmado:false});
+}catch(e){fallo(res,e);}});
+router.post('/:id/contrato',registrarActividad('firmar','membresia',{entidadId:req=>req.params.id}),async(req,res)=>{try{
+ if(req.body.acepta!==true)throw Error('Se requiere aceptación expresa del titular.');
+ const firma=validarFirma(req.body.firma);
+ const c=await sequelize.transaction(async t=>{
+  const m=await Membresia.findByPk(req.params.id,{transaction:t,lock:t.LOCK.UPDATE});
+  if(!m||m.estado!=='borrador')throw Error('Membresía no disponible.');
+  if(await MembresiaContrato.findOne({where:{membresia_id:m.id},transaction:t}))throw Error('El contrato ya fue firmado.');
+  const integrantes=await MembresiaBeneficiario.findAll({where:{membresia_id:m.id},include:[{model:Paciente,as:'paciente',attributes:datosPaciente}],transaction:t});
+  const d=documento({...m.get({plain:true}),beneficiarios:integrantes});
+  const documento_hash=hash(d);
+  if(req.body.documento_hash!==documento_hash)throw Error('El contrato cambió. Vuelve a abrirlo.');
+  const fecha=new Date();fecha.setMilliseconds(0);
+  const datos={documento_hash,firma,firmado_en:fecha.toISOString(),usuario_id:req.usuario.id};
+  return MembresiaContrato.create({...datos,membresia_id:m.id,documento:d,firma_hash:hash(datos)},{transaction:t});
+ });
+ res.status(201).json({...evidencia(c),firmado:true});
 }catch(e){fallo(res,e);}});
 module.exports=router;
