@@ -4,6 +4,7 @@ const { auth } = require('../middleware/auth');
 const { registrarActividad } = require('../middleware/logger');
 const sequelize = require('../config/database');
 const { Op } = require('sequelize');
+const { condicionesBusqueda } = require('../utils/busquedaPresupuestos');
 const router = express.Router();
 
 router.get('/', auth, async (req, res) => {
@@ -17,61 +18,9 @@ router.get('/', auth, async (req, res) => {
       limit = 20
     } = req.query;
 
-    const where = {};
-const folioBusqueda = buscar
-  ? buscar.replace('#', '').trim()
-  : '';
-  
-    
-    if (paciente_id) {
-      where.paciente_id = paciente_id;
-    }
-
-    if (estado) {
-      where.estado = estado;
-    }
-  
-
-   
-if (buscar) {
-  where[Op.or] = [
-    {
-      id: !isNaN(folioBusqueda)
-        ? parseInt(folioBusqueda)
-        : -1
-    },
-
-    {
-      '$paciente.nombre$': {
-        [Op.like]: `%${buscar}%`
-      }
-    },
-
-    {
-      '$paciente.apellido$': {
-        [Op.like]: `%${buscar}%`
-      }
-    },
-
-    {
-      '$paciente.dni$': {
-        [Op.like]: `%${buscar}%`
-      }
-    },
-
-    {
-      '$doctor.nombre$': {
-        [Op.like]: `%${buscar}%`
-      }
-    },
-
-    {
-      '$doctor.apellido$': {
-        [Op.like]: `%${buscar}%`
-      }
-    }
-  ];
-}
+    const where = condicionesBusqueda(buscar);
+    if (paciente_id) where.paciente_id = paciente_id;
+    if (estado) where.estado = estado;
     const offset =
       (parseInt(page) - 1) *
       parseInt(limit);
@@ -103,6 +52,7 @@ if (buscar) {
           {
             model: DetallePresupuesto,
             as: 'detalles',
+            separate: true,
             include: [
               {
                 model: Tratamiento,
@@ -112,14 +62,15 @@ if (buscar) {
           },
           {
             model: Pago,
-            as: 'pagos'
+            as: 'pagos',
+            separate: true
           }
         ],
 
         distinct: true,
 
         order: [
-          ['createdAt', 'DESC']
+          ['createdAt', 'DESC'], ['id', 'DESC']
         ],
 
         limit: parseInt(limit),
