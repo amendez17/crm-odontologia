@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import api from '../api/axios';
 import Modal from '../components/Modal';
 import toast from 'react-hot-toast';
@@ -30,8 +30,7 @@ export default function Presupuestos() {
   const [filtroEstado, setFiltroEstado] = useState('');
   const [filtroPaciente, setFiltroPaciente] = useState('');
   const [busquedaPresupuesto, setBusquedaPresupuesto] = useState('');
-  const [textoBusqueda, setTextoBusqueda] = useState('');
-  const [mostrarPresupuestos, setMostrarPresupuestos] = useState(false);
+  const ultimaConsulta = useRef(0);
   const [showFiltros, setShowFiltros] = useState(false);
   const [busquedaPaciente, setBusquedaPaciente] = useState('');
   const [mostrarPacientes, setMostrarPacientes] = useState(false);
@@ -52,30 +51,10 @@ const [totalPresupuestos, setTotalPresupuestos] = useState(0);
   });
 
 }, [pacientes, busquedaPaciente]);
-  const presupuestosFiltrados = useMemo(() => {
 
-  const texto = busquedaPresupuesto.toLowerCase();
-
-  if (!texto) return presupuestos;
-
-  return presupuestos.filter(p => {
-
-    const contenido = `
-      ${p.id}
-      ${p.paciente?.nombre || ''}
-      ${p.paciente?.apellido || ''}
-      ${p.paciente?.dni || ''}
-      ${p.doctor?.nombre || ''}
-      ${p.doctor?.apellido || ''}
-    `.toLowerCase();
-
-    return contenido.includes(texto);
-
-  });
-
-}, [presupuestos, busquedaPresupuesto]);
   
   const cargar = async () => {
+    const consulta = ++ultimaConsulta.current;
     setLoading(true);
     try {
       const params = {};
@@ -85,13 +64,14 @@ const [totalPresupuestos, setTotalPresupuestos] = useState(0);
       params.page = pagina;
       params.limit = 20;
       const { data } = await api.get('/presupuestos', { params });
-      setPresupuestos( data.presupuestos || []);
+      if (consulta !== ultimaConsulta.current) return;
+      setPresupuestos(data.presupuestos || []);
       setTotalPaginas(data.totalPaginas || 1);
 setTotalPresupuestos(data.total || 0);
     } catch {
-      toast.error('Error al cargar presupuestos');
+      if (consulta === ultimaConsulta.current) toast.error('Error al cargar presupuestos');
     } finally {
-      setLoading(false);
+      if (consulta === ultimaConsulta.current) setLoading(false);
     }
   };
 
@@ -114,14 +94,7 @@ setTotalPresupuestos(data.total || 0);
     toast.error('Error cargando datos');
   }
 };
- useEffect(() => {
-  const timer = setTimeout(() => {
-    setBusquedaPresupuesto(textoBusqueda);
-    setPagina(1);
-  }, 500);
 
-  return () => clearTimeout(timer);
-}, [textoBusqueda]);
 useEffect(() => {cargar();}, [filtroEstado, filtroPaciente, busquedaPresupuesto, pagina]);
  useEffect(() => { cargarDatos(); }, []);
 useEffect(() => suscribirActualizaciones(['presupuestos:actualizados'], () => cargar()),
@@ -712,38 +685,34 @@ const exportarCSV = async () => {
         <div className="card flex flex-wrap items-end gap-4">
           <div>
             <label className="block text-sm font-medium text-surface-600 mb-1">Estado</label>
-            <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)} className="input-field w-auto">
+            <select value={filtroEstado} onChange={e => { setFiltroEstado(e.target.value); setPagina(1); }} className="input-field w-auto">
               <option value="">Todos</option>
               {Object.keys(ESTADOS).map(e => <option key={e} value={e}>{e.replace('_', ' ')}</option>)}
             </select>
           </div>
           <div>
             <label className="block text-sm font-medium text-surface-600 mb-1">Paciente</label>
-            <select value={filtroPaciente} onChange={e => setFiltroPaciente(e.target.value)} className="input-field w-auto">
+            <select value={filtroPaciente} onChange={e => { setFiltroPaciente(e.target.value); setPagina(1); }} className="input-field w-auto">
               <option value="">Todos</option>
               {pacientes.map(p => <option key={p.id} value={p.id}>{p.apellido}, {p.nombre}</option>)}
             </select>
           </div>
-          <button onClick={() => { setFiltroEstado(''); setFiltroPaciente(''); }} className="btn-secondary text-sm">Limpiar</button>
+          <button onClick={() => { setFiltroEstado(''); setFiltroPaciente(''); setPagina(1); }} className="btn-secondary text-sm">Limpiar</button>
         </div>
       )}
 
-      {loading ? (
-        <div className="text-center py-10 text-gray-500">Cargando...</div>
-     ) : (
-  <>
-    <div className="relative max-w-md">
-       <label>
-        Buscar Presupuesto
-      </label>
-   <FiSearch className="absolute left-4 top-[65%] -translate-y-1/2 text-surface-400 text-[#000000] z-10" size={18} />
-      <input type="text"placeholder="Buscar por paciente, doctor, número de paciente o folio..."
-          value={textoBusqueda}
-          onChange={(e) => { setTextoBusqueda(e.target.value)}}
+      <div className="relative max-w-md">
+        <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-surface-400" size={18} />
+        <input type="text" aria-label="Buscar presupuesto" placeholder="Buscar por paciente, doctor, número de paciente o folio..."
+          value={busquedaPresupuesto}
+          onChange={e => { setBusquedaPresupuesto(e.target.value); setPagina(1); }}
           className="input-field pl-11"
         />
-    
-    </div>
+      </div>
+      {loading ? (
+        <div className="text-center py-10 text-gray-500">Cargando...</div>
+      ) : (
+        <>
         <div className="card overflow-x-auto w-full p-0">
           <table className="table-modern min-w-[900px] lg:min-w-full">
             <thead>
@@ -758,9 +727,9 @@ const exportarCSV = async () => {
               </tr>
             </thead>
             <tbody>
-              {presupuestosFiltrados.length === 0 ? (
+              {presupuestos.length === 0 ? (
                 <tr><td colSpan={7} className="text-center py-1 text-surface-400">No hay presupuestos</td></tr>
-              ) : presupuestosFiltrados.map(p => (
+              ) : presupuestos.map(p => (
                 <tr key={p.id}>
                   <td className="text-surface-400 font-medium">#{p.id}</td>
                   <td className="font-semibold text-primary-900 whitespace-nowrap">{p.paciente?.nombre} {p.paciente?.apellido}</td>

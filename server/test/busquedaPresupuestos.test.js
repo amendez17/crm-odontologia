@@ -1,0 +1,10 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { Op } = require('sequelize');
+const { condicionesBusqueda } = require('../src/utils/busquedaPresupuestos');
+test('búsqueda vacía conserva todos los resultados',()=>{assert.deepEqual(condicionesBusqueda('   '),{});assert.deepEqual(condicionesBusqueda(undefined),{});});
+test('folio explícito con numeral',()=>{assert.deepEqual(condicionesBusqueda('#976'),{id:976});assert.deepEqual(condicionesBusqueda('# 976'),{id:976});});
+test('nombre y apellido se buscan por palabras',()=>{const partes=condicionesBusqueda('  Ana   García ')[Op.and];assert.equal(partes.length,2);assert.deepEqual(partes[0][Op.or][0],{'$paciente.nombre$':{[Op.like]:'%Ana%'}});assert.deepEqual(partes[1][Op.or][1],{'$paciente.apellido$':{[Op.like]:'%García%'}});});
+test('número busca folio y número de paciente',()=>{const opciones=condicionesBusqueda('976')[Op.and][0][Op.or];assert.ok(opciones.some(o=>o.id===976));assert.ok(opciones.some(o=>o['$paciente.dni$']?.[Op.like]==='%976%'));});
+test('búsqueda por doctor',()=>{const opciones=condicionesBusqueda('López')[Op.and][0][Op.or];assert.ok(opciones.some(o=>o['$doctor.apellido$']?.[Op.like]==='%López%'));});
+test('caracteres LIKE literales y números no válidos',()=>{assert.equal(condicionesBusqueda('a_b%')[Op.and][0][Op.or][0]['$paciente.nombre$'][Op.like],'%a\\_b\\%%');assert.deepEqual(condicionesBusqueda('#9999999999999999'),{id:-1});});
