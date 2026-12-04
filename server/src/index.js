@@ -89,6 +89,8 @@ app.use('/api/facturas', require('./routes/facturas.routes'));
 app.use('/api/entregas-expediente', require('./routes/entregas-expediente.routes'));
 app.use('/api/mantenimiento', require('./routes/mantenimiento.routes'));
 
+app.use('/api/membresias', require('./routes/membresias.routes'));
+
 // Health check
 app.get('/api/health', (req, res) => res.json({ status: 'OK' }));
 

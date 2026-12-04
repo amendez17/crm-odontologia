@@ -1,3 +1,4 @@
+import Membresias from './pages/Membresias';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { useAuth } from './context/AuthContext';
@@ -76,6 +77,7 @@ export default function App() {
           <Route path="tratamientos" element={ <PrivateRoute roles={["administrador", "doctor"]}> <Tratamientos /> </PrivateRoute>}/>
           <Route path="presupuestos" element={ <PrivateRoute roles={["administrador", "doctor"]}> <Presupuestos /> </PrivateRoute> }/>
           <Route path="pagos" element={ <PrivateRoute roles={["administrador", "doctor", "recepcionista"]}> <Pagos /></PrivateRoute>}/>
+          <Route path="membresias" element={<PrivateRoute roles={["administrador","recepcionista"]}><Membresias /></PrivateRoute>} />
           <Route path="facturas" element={ <PrivateRoute roles={["administrador", "recepcionista"]}> <Facturas /></PrivateRoute>}/>
           <Route path="usuarios" element={ <PrivateRoute roles={["administrador"]}> <Usuarios />  </PrivateRoute> }/>
           <Route path="reportes" element={ <PrivateRoute roles={["administrador"]}> <Reportes /> </PrivateRoute> }/>

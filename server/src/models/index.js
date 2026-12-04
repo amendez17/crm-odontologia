@@ -27,6 +27,19 @@ const CrmCampana = require('./CrmCampana');
 const CrmCampanaDestinatario = require('./CrmCampanaDestinatario');
 const CrmPlantillaCampana = require('./CrmPlantillaCampana');
 
+const MembresiaPlan = require('./MembresiaPlan');
+const Membresia = require('./Membresia');
+const MembresiaBeneficiario = require('./MembresiaBeneficiario');
+const MembresiaContrato = require('./MembresiaContrato');
+MembresiaContrato.belongsTo(Membresia,{foreignKey:'membresia_id',onDelete:'RESTRICT'});
+MembresiaContrato.belongsTo(Usuario,{foreignKey:'usuario_id',onDelete:'RESTRICT'});
+
+Membresia.belongsTo(MembresiaPlan,{foreignKey:'plan_id',as:'plan',onDelete:'RESTRICT'});
+Membresia.belongsTo(Paciente,{foreignKey:'titular_id',as:'titular',onDelete:'RESTRICT'});
+Membresia.belongsTo(Usuario,{foreignKey:'creado_por_id',as:'creadoPor',onDelete:'RESTRICT'});
+Membresia.belongsTo(Usuario,{foreignKey:'cancelado_por_id',as:'canceladoPor'});
+Membresia.hasMany(MembresiaBeneficiario,{foreignKey:'membresia_id',as:'beneficiarios',onDelete:'RESTRICT'});
+MembresiaBeneficiario.belongsTo(Paciente,{foreignKey:'paciente_id',as:'paciente',onDelete:'RESTRICT'});
 // --- Asociaciones ---
 
 //Presupuestos-Citas
@@ -164,6 +177,7 @@ Cita.hasMany(CrmCampanaDestinatario, { foreignKey: 'cita_id', as: 'crmAtribucion
 CrmCampanaDestinatario.belongsTo(Cita, { foreignKey: 'cita_id', as: 'cita' });
 module.exports = {
   sequelize,
+  MembresiaPlan, Membresia, MembresiaBeneficiario, MembresiaContrato,
   Usuario,
   Paciente,
   Cita,

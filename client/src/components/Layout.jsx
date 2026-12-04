@@ -28,6 +28,7 @@ const navItems = [
   { to: '/tratamientos', icon: FiClipboard, label: 'Tratamientos', roles: ["administrador", "doctor"] },
   { to: '/presupuestos', icon: FiFileText, label: 'Presupuestos', roles: ["administrador", "doctor"] },
   { to: '/pagos', icon: FiDollarSign, label: 'Pagos', roles: ["administrador", "doctor", "recepcionista"] },
+  { to: '/membresias', icon: FiUsers, label: 'Membresías', roles: ['administrador','recepcionista'] },
   { to: '/facturas', icon: FiFileText, label: 'Facturas', roles: ["administrador", "recepcionista"] },
   { to: '/reportes', icon: FiBarChart2, label: 'Reportes', roles: ["administrador"] },
   { to: '/usuarios', icon: FiSettings, label: 'Usuarios', roles: ["administrador"] },
